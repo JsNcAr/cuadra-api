@@ -222,10 +222,13 @@ host, so `connect-src 'self'` still holds.
 
 ## Licences
 
-- Code and the data this project collects: MIT. It cannot grant rights that
-  belong to the portals.
-- Data: if it includes the original project's datasets, CC BY-NC-SA 4.0 with
-  attribution to Builker. Copying original code carries the same terms.
+- Code: MIT.
+- Data this project collects and derives: CC BY-NC-SA 4.0
+  ([LICENSE-DATA](../LICENSE-DATA)), so it stays free. It cannot grant rights
+  that belong to the portals. Each release names the licence in its metadata,
+  and so does the API documentation.
+- If releases include the original project's datasets, attribute Builker (same
+  licence). Copying original code carries those terms.
 - Map and layer sources: keep each attribution on `/methodology`.
 
 ## Build order

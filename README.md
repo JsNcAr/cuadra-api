@@ -4,7 +4,19 @@ Bogota apartment prices, listing by listing: the data pipeline and the public AP
 behind Cuadra. The website lives in
 [cuadra-web](https://github.com/JsNcAr/cuadra-web).
 
-**Status:** planning. There is no code yet.
+**Status:** skeleton (milestone M0 of the [roadmap](docs/ROADMAP.md)). Nothing
+is collected yet.
+
+## Development
+
+Python 3.15 and [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync
+uv run pytest
+```
+
+Lint and type commands are in [AGENTS.md](AGENTS.md).
 
 ## Documents
 
@@ -22,4 +34,6 @@ behind Cuadra. The website lives in
 
 ## Licence
 
-[MIT](LICENSE).
+- Code: [MIT](LICENSE).
+- Data: [CC BY-NC-SA 4.0](LICENSE-DATA). Free to use and share with
+  attribution, not for commercial use, and adaptations keep the same licence.
