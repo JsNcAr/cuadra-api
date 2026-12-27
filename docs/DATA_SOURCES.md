@@ -57,7 +57,7 @@ and 7,354 of 7,354 rentals, in 1,375 requests and 27 minutes.
 | point | `latitude`, `longitude` | accuracy unknown |
 | dates | `created_at`, `updated_at` | the portal's own dates |
 
-Do not store `owner`, `seller`, `description` or images.
+Never publish `owner`, `seller`, `description` or images (see "What is loaded").
 
 ### Rules
 
@@ -65,6 +65,13 @@ Do not store `owner`, `seller`, `description` or images.
   `/venta/*-y-*` and `/arriendo/*-y-*`. The paths above do not match.
 - **Terms of use:** reviewed by the maintainer (2026-12-27): use is acceptable
   as long as the data stays completely free.
+
+## What is loaded
+
+The database keeps title, description, publisher company and image URLs in the
+`private` schema, which is never published. Phone numbers, WhatsApp texts,
+private sellers' names, visitor names, property registry numbers and apartment
+numbers are not loaded; they exist only in the raw archive.
 
 ## Metrocuadrado
 
@@ -110,8 +117,9 @@ No detail pages are needed.
 | point | `localizacion` | `ubicacionaproximada` marks approximate ones |
 | amenities and more | `featured` | `name:value` strings |
 
-Do not store `contactPhone`, `whatsapp`, `whatsappMessage`, `comment`,
-`data.mnombrevisitor` (a person's name) or images.
+Contact fields (`contactPhone`, `whatsapp`, `whatsappMessage`,
+`data.mnombrevisitor`) are never loaded. `comment` and images are loaded as
+private data only (see "What is loaded").
 
 ### Detail pages
 

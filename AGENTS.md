@@ -17,8 +17,9 @@ Read `docs/ROADMAP.md` for what comes next.
 
 ```sh
 uv sync
+docker compose up -d --wait   # database tests need it, and .env
 uv run python -X warn_default_encoding -m pytest
-uv run black src tests && uv run flake8 src tests
+uv run black src tests migrations && uv run flake8 src tests migrations
 uv run mypy
 uv run pip-audit --skip-editable
 ```

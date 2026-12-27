@@ -19,10 +19,12 @@ def test_quarantine_limits_are_ordered() -> None:
         "admin_fee_cop",
         "sale_price_cop",
         "rent_price_cop",
+        "latitude",
+        "longitude",
     }
     for field, limit in limits.items():
         assert set(limit) <= {"min", "max"}, field
-        assert limit.get("min", 0) < limit["max"], field
+        assert limit.get("min", limit["max"] - 1) < limit["max"], field
 
 
 def test_outlier_rules_are_complete_and_ordered() -> None:

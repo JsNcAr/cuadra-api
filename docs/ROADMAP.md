@@ -48,7 +48,7 @@ saved responses first.
 
 ### M2. Store
 
-- First Alembic migration from [schema.sql](schema.sql).
+- First Alembic migration ([migrations/](../migrations/versions/0001_initial.sql)).
 - One record schema, a parser per source, quarantine with the limits in
   `config/quarantine.toml` (FR-10, FR-11).
 - Price observations (FR-12) and inactive marking (FR-13).

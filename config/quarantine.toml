@@ -1,7 +1,9 @@
 # Hard limits for a listing value. A record outside them goes to quarantine with
-# the reason, and is not loaded. Base values from the April 2025 data
+# the reason, and is not loaded. Two secondary values, the admin fee and the
+# private area, are blanked instead and the record is kept. Base values from the April 2025 data
 # (docs/DATA_MODEL.md). Unknown (null) values are not checked.
 
+# private_area_m2 is held to the same range, but is only blanked.
 [area_m2]
 min = 15
 max = 1000
@@ -16,3 +18,12 @@ max = 30_000_000_000
 [rent_price_cop]
 min = 400_000
 max = 100_000_000
+
+# The city's bounding box, Sumapaz included. Points outside are wrong.
+[latitude]
+min = 3.7
+max = 4.85
+
+[longitude]
+min = -74.46
+max = -73.98

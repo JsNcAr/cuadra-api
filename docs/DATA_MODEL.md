@@ -2,9 +2,10 @@
 
 Status: proposed, 2026-12-27.
 
-The full definitions are in [schema.sql](schema.sql) (home database) and
-[schema_server.sql](schema_server.sql) (server database). This page explains
-them. Once the first Alembic migration exists, the code is the source of truth.
+The home database is defined by the Alembic migrations in
+[migrations/](../migrations/versions/0001_initial.sql), which are the source of
+truth. The server database is still a design, in
+[schema_server.sql](schema_server.sql). This page explains both.
 
 ## Two databases
 
@@ -167,7 +168,7 @@ erDiagram
 | Money is `bigint` COP, never float | Exact; observed values exceed 32 bits |
 | Barrio means catastral sector | The old barrio source is gone; this layer is official and maintained |
 | Doubtful values are flagged, not deleted | See [DATA_QUALITY.md](DATA_QUALITY.md) |
-| Unknown is `NULL`, never 0 | Portals send 0 for "not given" |
+| Unknown is `NULL`, never 0 | Portals send 0 for "not given". Parking and bedrooms keep a real 0 |
 | An amenity row means "reported". No row means unknown, not "no" | Portals only list what a publisher ticked |
 | Age is a range | Portals use different bands |
 | Portal wording and our result are both kept (`source_barrio` and `barrio_id`, `stratum_reported` and `stratum_official`) | Either can be checked or redone |
@@ -292,7 +293,8 @@ price. First and last seen dates are on the listing.
 The database rejects impossible values, not unlikely ones. The April data
 contains a sale price of 3.24 trillion pesos, an admin fee of 6,666 million and
 an area of 9,090 m². Records outside the limits in
-[config/quarantine.toml](../config/quarantine.toml) are quarantined. On the
+[config/quarantine.toml](../config/quarantine.toml) are quarantined, except
+that an impossible admin fee or private area is blanked and the listing kept. On the
 April data those limits catch 22 areas, 35 admin fees, 23 sale prices and 38
 rents.
 

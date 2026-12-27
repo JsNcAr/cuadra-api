@@ -6,7 +6,7 @@ Status: accepted, 2026-12-27.
 
 | Tier | Question | Effect |
 |---|---|---|
-| 1. Hard limits | Is the value possible? | quarantined, not loaded |
+| 1. Hard limits | Is the value possible? | quarantined, not loaded; admin fee and private area are blanked instead |
 | 2. Cross-field rules | Do the values agree with each other? | loaded and flagged |
 | 3. Statistical outliers | Is it far from similar listings? | loaded and flagged |
 

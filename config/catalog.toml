@@ -1,0 +1,211 @@
+# Amenities and extra attributes, and how each portal words them. A new wording
+# or amenity is a line here, then `load` (docs/DATA_MODEL.md).
+#
+# fincaraiz: names in `facilities`. metrocuadrado: keys in `featured` whose
+# value is S.
+
+[[amenity]]
+code = "elevator"
+category = "building"
+fincaraiz = ["Ascensor", "Ascensor(es) inteligente(s)"]
+metrocuadrado = ["ascensor"]
+
+[[amenity]]
+code = "gym"
+category = "building"
+fincaraiz = ["Gimnasio"]
+metrocuadrado = ["conGimnasio"]
+
+[[amenity]]
+code = "pool"
+category = "building"
+fincaraiz = ["Piscina"]
+metrocuadrado = ["conPiscina"]
+
+[[amenity]]
+code = "jacuzzi"
+category = "unit"
+fincaraiz = ["Jacuzzi", "Sauna / Turco / Jacuzzi"]
+metrocuadrado = ["conJacuzzi"]
+
+[[amenity]]
+code = "sauna"
+category = "building"
+fincaraiz = ["Sauna / Turco / Jacuzzi"]
+metrocuadrado = ["conSauna"]
+
+[[amenity]]
+code = "community_room"
+category = "building"
+fincaraiz = ["Salón Comunal"]
+metrocuadrado = ["conSalonComunal"]
+
+[[amenity]]
+code = "terrace"
+category = "unit"
+fincaraiz = ["Terraza"]
+metrocuadrado = ["conTerraza", "conTerraza_o", "terrazaRooftop"]
+
+[[amenity]]
+code = "balcony"
+category = "unit"
+fincaraiz = ["Balcón"]
+metrocuadrado = ["conBalcon"]
+
+[[amenity]]
+code = "security"
+category = "building"
+fincaraiz = ["Vigilancia", "Vigilancia 24x7", "Vigilancia privada 24*7", "Portería / Vigilancia"]
+metrocuadrado = ["conVigilancia-cb"]
+
+[[amenity]]
+code = "reception"
+category = "building"
+fincaraiz = ["Portería / Recepción"]
+metrocuadrado = ["porteria", "recepcionLobby"]
+
+[[amenity]]
+code = "cctv"
+category = "building"
+fincaraiz = ["Circuito cerrado de TV"]
+metrocuadrado = ["conCircuitoCerradoTV"]
+
+[[amenity]]
+code = "fireplace"
+category = "unit"
+fincaraiz = ["Chimenea"]
+metrocuadrado = ["conChimenea", "conChimeneaSala"]
+
+[[amenity]]
+code = "pets_allowed"
+category = "building"
+fincaraiz = ["Se aceptan mascotas"]
+metrocuadrado = ["sePermitenMascotas"]
+
+[[amenity]]
+code = "gated_community"
+category = "building"
+fincaraiz = ["En conjunto cerrado", "En condominio"]
+metrocuadrado = ["enConjuntoCerrado", "enConjuntoCerrado_o"]
+
+[[amenity]]
+code = "visitor_parking"
+category = "building"
+fincaraiz = ["Parqueadero Visitantes"]
+metrocuadrado = ["conParqueaderoVisitantes", "conParqueaderoVisitantes_o"]
+
+[[amenity]]
+code = "covered_parking"
+category = "building"
+fincaraiz = ["Garaje Cubierto"]
+metrocuadrado = ["conGarajeCubierto"]
+
+[[amenity]]
+code = "children_area"
+category = "building"
+fincaraiz = ["Zona Infantil"]
+metrocuadrado = ["conZonaNinos"]
+
+[[amenity]]
+code = "green_areas"
+category = "building"
+fincaraiz = ["Zonas Verdes", "Jardín"]
+metrocuadrado = ["conZonasVerdes"]
+
+[[amenity]]
+code = "bbq"
+category = "building"
+fincaraiz = ["Zona de BBQ", "Asador", "Parrillero / Barbacoa"]
+metrocuadrado = ["conZonaBbq"]
+
+[[amenity]]
+code = "laundry"
+category = "unit"
+fincaraiz = ["Zona de lavandería"]
+metrocuadrado = ["conZonaLavanderia", "conZonaLavanderia-cb"]
+
+[[amenity]]
+code = "study"
+category = "unit"
+fincaraiz = ["Estudio"]
+metrocuadrado = ["conEstudioBiblioteca", "conEstudioBiblioteca_o"]
+
+[[amenity]]
+code = "service_room"
+category = "unit"
+fincaraiz = ["Cuarto de servicio"]
+metrocuadrado = ["conCuartoServicio"]
+
+[[amenity]]
+code = "storage_room"
+category = "unit"
+fincaraiz = ["Depósito / Bodega"]
+metrocuadrado = ["conCuartoUtil", "conCuartoUtil-cb"]
+
+[[amenity]]
+code = "furnished"
+category = "unit"
+fincaraiz = ["Amoblado"]
+metrocuadrado = ["conMuebles"]
+
+[[amenity]]
+code = "panoramic_view"
+category = "unit"
+fincaraiz = ["Vista panorámica"]
+metrocuadrado = ["conVistaPanoramica"]
+
+[[amenity]]
+code = "near_public_transport"
+category = "surroundings"
+fincaraiz = ["Trans. Público cercano"]
+metrocuadrado = ["cercaTransportePublico"]
+
+[[amenity]]
+code = "near_parks"
+category = "surroundings"
+fincaraiz = ["Parques cercanos"]
+metrocuadrado = ["cercaParque"]
+
+# Extra fields kept in listing.attributes. `featured` is the Metrocuadrado key.
+
+[[attribute]]
+key = "closets"
+type = "integer"
+public = true
+description = "Number of closets"
+featured = "nroClosets"
+
+[[attribute]]
+key = "elevators"
+type = "integer"
+public = true
+description = "Number of elevators in the building"
+featured = "nroAscensores"
+
+[[attribute]]
+key = "view"
+type = "text"
+public = true
+description = "Exterior or interior"
+featured = "vista"
+
+[[attribute]]
+key = "parking_type"
+type = "text"
+public = true
+description = "Own, shared or easement parking, as the portal words it"
+featured = "tipoGaraje"
+
+[[attribute]]
+key = "surveillance_hours"
+type = "text"
+public = true
+description = "Hours of building surveillance, as the portal words it"
+featured = "tipoVigilancia"
+
+[[attribute]]
+key = "terrace_area_m2"
+type = "number"
+public = true
+description = "Area of the terrace"
+featured = "areaTerraza"

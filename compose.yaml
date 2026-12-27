@@ -1,0 +1,19 @@
+# The home database, reachable from this machine only.
+services:
+  db:
+    image: postgis/postgis:16-3.7
+    environment:
+      POSTGRES_USER: cuadra
+      POSTGRES_DB: cuadra
+      POSTGRES_PASSWORD: ${CUADRA_DB_PASSWORD:?set it in .env}
+    ports:
+      - "127.0.0.1:${CUADRA_DB_PORT:-5433}:5432"
+    volumes:
+      - cuadra-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "cuadra"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  cuadra-db:

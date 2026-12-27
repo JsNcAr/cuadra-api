@@ -4,7 +4,7 @@ Bogota apartment prices, listing by listing: the data pipeline and the public AP
 behind Cuadra. The website lives in
 [cuadra-web](https://github.com/JsNcAr/cuadra-web).
 
-**Status:** collecting (milestone M1 of the [roadmap](docs/ROADMAP.md)). Nothing
+**Status:** collecting and storing (milestone M2 of the [roadmap](docs/ROADMAP.md)). Nothing
 is published yet.
 
 ## Development
@@ -50,6 +50,24 @@ stored run again without the network.
 | [Data quality](docs/DATA_QUALITY.md) | Hard limits and outlier analysis |
 | [Map layers](docs/MAP_LAYERS.md) | Where zones and places come from |
 | [Roadmap](docs/ROADMAP.md) | Milestones, their order and exit checks |
+
+## Database
+
+PostgreSQL with PostGIS, in Docker, reachable from this machine only. Set
+`CUADRA_DB_PASSWORD` and `DATABASE_URL` in `.env` first.
+
+```sh
+docker compose up -d --wait
+uv run python -m cuadra.pipeline upgrade   # create or update the tables
+uv run python -m cuadra.pipeline load      # load every run not yet loaded
+```
+
+`load` can be repeated. To rebuild from the raw archive, remove the volume with
+`docker compose down -v` and run the three commands again: the listings and
+their public IDs come out the same.
+
+Values outside `config/quarantine.toml` are not loaded and are listed, with the
+reason, in `private.quarantine`. Amenity wordings are in `config/catalog.toml`.
 
 ## Licence
 

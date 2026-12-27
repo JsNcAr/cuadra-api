@@ -91,6 +91,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | 2026-12-27 | Malls: the Builker list for now, to be expanded later |
 | 2026-12-27 | Outliers are flagged and left out of aggregates (FR-17) |
 | 2026-12-27 | Park and mall distances are part of v0.1 (FR-18) |
+| 2026-12-27 | An impossible admin fee is blanked; it does not reject the listing |
 
 ## Open questions
 

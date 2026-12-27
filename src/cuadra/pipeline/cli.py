@@ -4,23 +4,33 @@ Command line of the pipeline.
     uv run python -m cuadra.pipeline crawl fincaraiz
     uv run python -m cuadra.pipeline crawl metrocuadrado
     uv run python -m cuadra.pipeline recount data/raw/fincaraiz/<run_id>
+    uv run python -m cuadra.pipeline upgrade     # create or update the database
+    uv run python -m cuadra.pipeline load        # load stored runs into it
 
 `--max-pages` makes a short trial run, recorded as partial.
 """
 
 import argparse
 import json
+import logging
 import os
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
+from alembic import command
+from alembic.config import Config
 from dotenv import find_dotenv, load_dotenv
 from scrapy.crawler import CrawlerProcess
+
+from cuadra.core.catalog import load_catalog
+from cuadra.core.limits import load_limits
+from cuadra.core.settings import CONFIG_DIR, database_url
 
 from .archive import Run, read_responses, source_lock
 from .collect import fincaraiz, metrocuadrado
 from .collect.base import PortalSpider, crawl_settings
+from .db.load import load_all
 
 SOURCES: dict[str, tuple[type[PortalSpider], str]] = {
     "fincaraiz": (fincaraiz.FincaraizSpider, fincaraiz.BASE_URL),
@@ -79,6 +89,13 @@ def recount(run_directory: Path) -> dict[str, int]:
     return {operation: len(found) for operation, found in ids.items()}
 
 
+def upgrade(url: str) -> None:
+    """Create or update the home database (alembic.ini, in the repository)."""
+    config = Config("alembic.ini")
+    config.attributes["url"] = url
+    command.upgrade(config, "head")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     load_dotenv(find_dotenv(usecwd=True))
     parser = argparse.ArgumentParser(prog="python -m cuadra.pipeline")
@@ -94,10 +111,29 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     recount_command = commands.add_parser("recount", help="re-parse a stored run")
     recount_command.add_argument("run_directory", type=Path)
+    commands.add_parser("upgrade", help="create or update the database")
+    load_command = commands.add_parser("load", help="load stored runs")
+    load_command.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path(os.getenv("CUADRA_DATA_DIR") or "data"),
+    )
     args = parser.parse_args(argv)
 
     if args.command == "recount":
         print(json.dumps(recount(args.run_directory)))
+        return 0
+    if args.command == "upgrade":
+        upgrade(database_url())
+        return 0
+    if args.command == "load":
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+        load_all(
+            database_url(),
+            args.data_dir,
+            load_catalog(CONFIG_DIR / "catalog.toml"),
+            load_limits(CONFIG_DIR / "quarantine.toml"),
+        )
         return 0
     status = crawl(args.source, args.data_dir, args.max_pages, args.base_url)
     return {"complete": 0, "partial": 1, "failed": 2}[status]

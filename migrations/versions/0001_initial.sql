@@ -1,5 +1,4 @@
--- Cuadra home database. Reference design for docs/DATA_MODEL.md; the first
--- Alembic migration replaces this file as the source of truth.
+-- The home database, first version (docs/DATA_MODEL.md).
 
 CREATE EXTENSION IF NOT EXISTS postgis;
 
@@ -92,16 +91,21 @@ CREATE TABLE core.attribute_definition (
     description  text NOT NULL
 );
 
+INSERT INTO core.source VALUES (1, 'fincaraiz'), (2, 'metrocuadrado'), (3, 'habi');
+INSERT INTO core.property_type VALUES (1, 'apartment'), (2, 'house');
+
 -- Collection ----------------------------------------------------------------
 
 CREATE TABLE core.crawl_run (
     id            integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     source_id     smallint NOT NULL REFERENCES core.source,
+    run_key       text NOT NULL,        -- the run's directory in the raw archive
     started_at    timestamptz NOT NULL,
     finished_at   timestamptz,
     status        text NOT NULL CHECK (status IN ('running', 'complete', 'partial', 'failed', 'imported')),
     code_version  text,
-    stats         jsonb NOT NULL DEFAULT '{}'
+    stats         jsonb NOT NULL DEFAULT '{}',
+    UNIQUE (source_id, run_key)
 );
 
 CREATE TABLE core.property (
