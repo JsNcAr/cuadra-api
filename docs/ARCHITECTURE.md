@@ -139,7 +139,8 @@ Monthly and immutable, named `bogota-YYYY-MM`; corrections add `-r2`.
 
 ```
 listings.parquet            one row per listing
-price_history.parquet
+price_history.parquet       price changes
+market_city.csv / .parquet  figures by operation and stratum
 market_localidad.csv / .parquet
 market_barrio.csv / .parquet
 zones_barrios.geojson       boundaries with figures, for the price map
@@ -147,15 +148,28 @@ zones_localidades.geojson
 metadata.json               counts, source mix, dropped rows, crawl dates, checksums
 ```
 
-A release is **blocked** until a person overrides it when, against the previous one:
+Each market file carries the figures of earlier releases too, which is the
+series over time (FR-35). Addresses are published without the numbers of one
+home (apartment, garage, storage room) and without phones, emails or links.
+The cleaning is pattern matching (`core/scrub.py`), so an unusual wording can get
+through.
 
-- listings from any source fall by more than 30%;
+A release is **blocked** until a person overrides it, with a reason, when:
+
+- a source has no full crawl in the last 35 days;
+
+or, against the previous release:
+
+- a source's active listings fall by more than 30%;
 - a field's empty rate rises by more than 10 points;
 - a city median moves by more than 15%;
-- a source has no successful full crawl in the period.
+- the share of flagged listings rises by more than 2 points.
 
-These thresholds are starting values. Aggregates with fewer than 30 properties
-are left blank.
+These are starting values, in [config/release.toml](../config/release.toml).
+Aggregates with fewer than 30 properties are left blank.
+
+Removal requests are kept in `data/suppression.csv`, so a rebuilt database keeps
+them. Every release leaves those listings out.
 
 ### Price map
 

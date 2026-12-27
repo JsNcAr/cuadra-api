@@ -83,6 +83,19 @@ fetch them again when you want newer ones.
 To check the flags and matches by hand, `labels sample` writes CSV files to
 `data/labels/`. Put `y` or `n` in the `verdict` column and run `labels score`.
 
+## Release
+
+```sh
+uv run python -m cuadra.pipeline release bogota-2027-01
+```
+
+This runs `enrich` and writes `data/releases/bogota-2027-01/`. A release is never
+rebuilt; a correction is `bogota-2027-01-r2`. If the quality gate blocks it,
+read the reasons, then add `--override "why"` if they are expected.
+
+For a removal request, run `suppress <source> <external_id>`. It names the
+releases that hold the listing and need a `-r2` build.
+
 ## Licence
 
 - Code: [MIT](LICENSE).

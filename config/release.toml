@@ -1,0 +1,15 @@
+# Release rules (docs/ARCHITECTURE.md, "Releases").
+
+# Aggregates with fewer properties than this are left blank (FR-26).
+min_sample = 30
+# Boundary simplification for the price map, in degrees (about 11 m).
+simplify_degrees = 0.0001
+
+# A release is blocked, until a person overrides it, when against the previous
+# one any of these is passed (FR-24).
+[gate]
+max_source_drop = 0.30        # share of a source's active listings
+max_empty_rate_rise = 0.10    # share of listings without a field
+max_median_move = 0.15        # a city median price per m2
+max_flagged_rise = 0.02       # share of listings with a quality flag
+max_crawl_age_days = 35       # each source needs a full crawl this recent

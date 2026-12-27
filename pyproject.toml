@@ -25,6 +25,7 @@ api = ["fastapi (>=0.169.0,<1.0)", "uvicorn (>=0.58.0,<1.0)"]
 pipeline = [
     "alembic>=1.20.1",
     "psycopg[binary]>=3.3.11",
+    "pyarrow>=27.0.0",
     "python-dotenv>=1.2.5",
     "scrapy (>=2.20.0,<3.0.0)",
     "sqlalchemy>=2.1.10",
@@ -39,3 +40,7 @@ target-version = ["py315"]
 python_version = "3.15"
 files = ["src", "tests"]
 strict = true
+
+[[tool.mypy.overrides]]
+module = ["pyarrow", "pyarrow.*"]  # ships no type information
+ignore_missing_imports = true

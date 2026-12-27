@@ -10,6 +10,8 @@ Command line of the pipeline.
     uv run python -m cuadra.pipeline layers load    # import them
     uv run python -m cuadra.pipeline enrich      # zones, distances, flags, matches
     uv run python -m cuadra.pipeline labels sample  # CSV files to check by hand
+    uv run python -m cuadra.pipeline release bogota-2027-01
+    uv run python -m cuadra.pipeline suppress fincaraiz <external_id>
 
 `--max-pages` makes a short trial run, recorded as partial.
 """
@@ -39,6 +41,8 @@ from .geo.layers import fetch, import_all, load_layers
 from .quality import labels
 from .quality.enrich import enrich
 from .quality.flags import load_rules
+from .release import suppression
+from .release.build import Blocked, build, containing
 
 SOURCES: dict[str, tuple[type[PortalSpider], str]] = {
     "fincaraiz": (fincaraiz.FincaraizSpider, fincaraiz.BASE_URL),
@@ -131,7 +135,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     layers_command.add_argument("action", choices=["fetch", "load"])
     labels_command = commands.add_parser("labels", help="hand-labelled samples")
     labels_command.add_argument("action", choices=["sample", "score"])
-    for command_parser in (layers_command, labels_command):
+    release_command = commands.add_parser("release", help="build a release")
+    release_command.add_argument("name", help="bogota-YYYY-MM, or -r2 and up")
+    release_command.add_argument(
+        "--override", metavar="REASON", help="build despite the quality gate"
+    )
+    suppress_command = commands.add_parser("suppress", help="removal request")
+    suppress_command.add_argument("source", choices=suppression.SOURCES)
+    suppress_command.add_argument("external_id")
+    suppress_command.add_argument("--note", default="")
+    for command_parser in (
+        layers_command,
+        labels_command,
+        release_command,
+        suppress_command,
+    ):
         command_parser.add_argument(
             "--data-dir",
             type=Path,
@@ -161,6 +179,28 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             for path in sorted(directory.glob("*.csv")):
                 print(path.name, labels.score(path))
+        return 0
+    if args.command == "release":
+        url = database_url()
+        enrich(url, load_rules(CONFIG_DIR / "outliers.toml"))
+        try:
+            build(
+                url,
+                args.name,
+                args.data_dir,
+                CONFIG_DIR / "release.toml",
+                override=args.override,
+            )
+        except Blocked as blocked:
+            print("blocked, nothing written:", *blocked.reasons, sep="\n  ")
+            return 1
+        return 0
+    if args.command == "suppress":
+        suppression.add(args.data_dir, args.source, args.external_id, args.note)
+        held = containing(args.data_dir, args.source, args.external_id)
+        print("recorded; the next release leaves it out")
+        if held:
+            print("releases to replace with a -rN build:", *held)
         return 0
     if args.command == "upgrade":
         upgrade(database_url())
