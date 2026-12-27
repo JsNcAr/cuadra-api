@@ -1,0 +1,66 @@
+# Map layers (docs/MAP_LAYERS.md). `layers fetch` downloads them to
+# data/layers/<code>/<date>/ and `layers load` imports the newest download.
+#
+# format: esri | geojson | geojson_zip | csv
+# crs: an EPSG code or a PROJ string
+# keep: only features whose property equals the value
+
+[[layer]]
+code = "localidad"
+kind = "zone"
+url = "https://datosabiertos.bogota.gov.co/dataset/856cb657-8ca3-4ee8-857f-37211173b1f8/resource/497b8756-0927-4aee-8da9-ca4e32ca3a8a/download/loca.json"
+format = "esri"
+crs = "4686"
+code_field = "LocCodigo"
+name_field = "LocNombre"
+licence = "CC BY 4.0"
+
+[[layer]]
+code = "barrio"
+kind = "zone"
+url = "https://datosabiertos.bogota.gov.co/dataset/6f5031cf-07d0-42c3-ba5c-4436eba0a2d9/resource/428a5f4e-b9d4-4d91-88a7-28fb404a08ab/download/sector.geojson.11.26.zip"
+format = "geojson_zip"
+crs = "4326"
+code_field = "SCACODIGO"
+name_field = "SCANOMBRE"
+licence = "CC BY 4.0"
+
+[[layer]]
+code = "estrato_block"
+kind = "zone"
+url = "https://datosabiertos.bogota.gov.co/dataset/55467552-0af4-4524-a390-a2956035744e/resource/29f2d770-bd5d-4450-9e95-8737167ba12f/download/manzanaestratificacion.json"
+format = "esri"
+crs = "+proj=tmerc +lat_0=4.680486111 +lon_0=-74.14659167 +k=1 +x_0=92334.879 +y_0=109320.965 +a=6380687 +rf=298.257222101 +units=m +no_defs"
+code_field = "CODIGO_MANZANA"
+stratum_field = "ESTRATO"
+licence = "CC BY 4.0"
+
+[[layer]]
+code = "transmilenio"
+kind = "poi"
+url = "https://datosabiertos-transmilenio.hub.arcgis.com/api/download/v1/items/5365d814bbdd4062a59234eea7d70db7/geojson?layers=2"
+format = "geojson"
+crs = "4326"
+name_field = "nom_est"
+keep = { esta_oper = 1 }
+licence = "CC BY 4.0"
+
+[[layer]]
+code = "park"
+kind = "poi"
+url = "https://datosabiertos.bogota.gov.co/dataset/d2ad3bde-f835-4c01-a419-53902a16d1b3/resource/d1b71ea0-6e13-4f9e-aa46-fa41c496ab16/download/parques.geojson"
+format = "geojson"
+crs = "4686"
+name_field = "Nombre_del_Parque"
+licence = "CC BY 4.0"
+
+[[layer]]
+code = "mall"
+kind = "poi"
+url = "https://raw.githubusercontent.com/builker-col/bogota-apartments/master/data/external/centros_comerciales_bogota/centros_comerciales_bogota.csv"
+format = "csv"
+crs = "4326"
+name_field = "NAME"
+longitude_field = "LONGITUD"
+latitude_field = "LATITUD"
+licence = "Apache 2.0"

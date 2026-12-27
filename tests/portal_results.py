@@ -55,6 +55,7 @@ def metrocuadrado(code: str = "M1", **changes: Any) -> dict[str, Any]:
         "mestadoinmueble": "Usado",
         "mbarrio": "CEDRITOS",
         "mzona": {"nombre": "Norte"},
+        "mnombreproyecto": None,
         "localizacion": {"lat": 4.72, "lon": -74.04},
         "ubicacionaproximada": "S",
         "featured": [

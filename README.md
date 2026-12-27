@@ -69,6 +69,20 @@ their public IDs come out the same.
 Values outside `config/quarantine.toml` are not loaded and are listed, with the
 reason, in `private.quarantine`. Amenity wordings are in `config/catalog.toml`.
 
+## Enrich
+
+```sh
+uv run python -m cuadra.pipeline layers fetch   # download the map layers
+uv run python -m cuadra.pipeline layers load    # import them
+uv run python -m cuadra.pipeline enrich         # zones, distances, flags, matches
+```
+
+Run `enrich` after each `load`; it recomputes everything. Layers change rarely:
+fetch them again when you want newer ones.
+
+To check the flags and matches by hand, `labels sample` writes CSV files to
+`data/labels/`. Put `y` or `n` in the `verdict` column and run `labels score`.
+
 ## Licence
 
 - Code: [MIT](LICENSE).

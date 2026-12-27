@@ -6,6 +6,10 @@ Command line of the pipeline.
     uv run python -m cuadra.pipeline recount data/raw/fincaraiz/<run_id>
     uv run python -m cuadra.pipeline upgrade     # create or update the database
     uv run python -m cuadra.pipeline load        # load stored runs into it
+    uv run python -m cuadra.pipeline layers fetch   # download the map layers
+    uv run python -m cuadra.pipeline layers load    # import them
+    uv run python -m cuadra.pipeline enrich      # zones, distances, flags, matches
+    uv run python -m cuadra.pipeline labels sample  # CSV files to check by hand
 
 `--max-pages` makes a short trial run, recorded as partial.
 """
@@ -31,6 +35,10 @@ from .archive import Run, read_responses, source_lock
 from .collect import fincaraiz, metrocuadrado
 from .collect.base import PortalSpider, crawl_settings
 from .db.load import load_all
+from .geo.layers import fetch, import_all, load_layers
+from .quality import labels
+from .quality.enrich import enrich
+from .quality.flags import load_rules
 
 SOURCES: dict[str, tuple[type[PortalSpider], str]] = {
     "fincaraiz": (fincaraiz.FincaraizSpider, fincaraiz.BASE_URL),
@@ -118,16 +126,46 @@ def main(argv: Sequence[str] | None = None) -> int:
         type=Path,
         default=Path(os.getenv("CUADRA_DATA_DIR") or "data"),
     )
+    commands.add_parser("enrich", help="recompute zones, distances, flags, matches")
+    layers_command = commands.add_parser("layers", help="map layers")
+    layers_command.add_argument("action", choices=["fetch", "load"])
+    labels_command = commands.add_parser("labels", help="hand-labelled samples")
+    labels_command.add_argument("action", choices=["sample", "score"])
+    for command_parser in (layers_command, labels_command):
+        command_parser.add_argument(
+            "--data-dir",
+            type=Path,
+            default=Path(os.getenv("CUADRA_DATA_DIR") or "data"),
+        )
     args = parser.parse_args(argv)
 
     if args.command == "recount":
         print(json.dumps(recount(args.run_directory)))
         return 0
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    if args.command == "enrich":
+        enrich(database_url(), load_rules(CONFIG_DIR / "outliers.toml"))
+        return 0
+    if args.command == "layers":
+        layers = load_layers(CONFIG_DIR / "layers.toml")
+        if args.action == "fetch":
+            fetch(layers, args.data_dir)
+        else:
+            import_all(database_url(), layers, args.data_dir)
+        return 0
+    if args.command == "labels":
+        directory = args.data_dir / "labels"
+        if args.action == "sample":
+            for path in labels.sample(database_url(), directory):
+                print(path)
+        else:
+            for path in sorted(directory.glob("*.csv")):
+                print(path.name, labels.score(path))
+        return 0
     if args.command == "upgrade":
         upgrade(database_url())
         return 0
     if args.command == "load":
-        logging.basicConfig(level=logging.INFO, format="%(message)s")
         load_all(
             database_url(),
             args.data_dir,

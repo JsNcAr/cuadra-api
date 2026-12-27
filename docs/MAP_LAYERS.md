@@ -30,6 +30,10 @@ names. The mall and park files are only in the upstream repository.
 | park | `sistema-distrital-de-parques-y-escenarios-publicos-deportivos` | 5,308 | 2026-08 | CC BY 4.0 | 4686 |
 | metro line 1 | `estaciones-de-la-primera-linea-del-metro-de-bogota` | 16, all under construction | 2026-12 | CC BY 4.0 | 4326 |
 
+Their addresses and fields are in [config/layers.toml](../config/layers.toml).
+Downloads are kept by date in `data/layers/`, and that date is the version
+stored with the layer. Metro line 1 is not imported yet.
+
 ## Tested with the April listings
 
 | Check | Result |

@@ -60,6 +60,18 @@ These numbers were not checked against the original adverts, so the share of
 false positives is unknown. Label about 100 flagged and 100 unflagged listings
 before trusting the threshold.
 
+## Property matching (FR-14)
+
+Two listings are the same home when they are used homes within 60 m with the
+same rooms and stratum, areas within 1 m², asking prices within 3%, and floor,
+parking and admin fee agreeing where both are known. Every pair in a group must
+satisfy this. New, off-plan and under-one-year homes are never matched, because
+projects sell identical units. For the same reason two adverts on one portal are
+matched only if one reposts the other: same price, and the same floor or text.
+The rule is in `pipeline/quality/matching.py`.
+
+Precision is unmeasured until `matches.csv` is labelled; the target is 95%.
+
 ## Also worth checking
 
 - The same advert posted several times inflates sample sizes (property matching,
