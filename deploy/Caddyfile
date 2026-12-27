@@ -1,0 +1,15 @@
+# Add to the site block of the public host.
+handle /files/* {
+	uri strip_prefix /files
+	root * /srv/cuadra/releases
+	# Unfinished uploads start with a dot.
+	@hidden path */.*
+	respond @hidden 404
+	header Access-Control-Allow-Origin "*"
+	file_server
+}
+
+@api path /api/* /health
+handle @api {
+	reverse_proxy 127.0.0.1:8000
+}

@@ -9,7 +9,6 @@ import csv
 import hashlib
 import json
 import logging
-import re
 import shutil
 import tomllib
 from collections.abc import Sequence
@@ -24,6 +23,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 from psycopg.rows import dict_row
 
+from cuadra.core.releases import NAME, month_revision, releases
 from cuadra.core.scrub import scrub_address
 
 from . import suppression
@@ -32,7 +32,6 @@ from .gate import problems
 
 logger = logging.getLogger(__name__)
 
-NAME = re.compile(r"bogota-(\d{4}-(?:0[1-9]|1[0-2]))(?:-r([2-9]|[1-9]\d+))?")
 LICENCE = "CC BY-NC-SA 4.0"
 ATTRIBUTION = "Cuadra, https://github.com/JsNcAr/cuadra-api"
 
@@ -227,22 +226,6 @@ def _stats(snapshot: Snapshot, market: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
-def _order(name: str) -> tuple[str, int]:
-    match = NAME.fullmatch(name)
-    assert match
-    return match[1], int(match[2] or 1)
-
-
-def releases(directory: Path) -> list[Path]:
-    """Built releases, oldest first."""
-    found = [
-        path
-        for path in directory.glob("bogota-*")
-        if NAME.fullmatch(path.name) and (path / "metadata.json").exists()
-    ]
-    return sorted(found, key=lambda path: _order(path.name))
-
-
 def _write_table(path: Path, rows: list[dict[str, Any]], schema: pa.Schema) -> None:
     pq.write_table(pa.Table.from_pylist(rows, schema=schema), path, compression="zstd")
 
@@ -326,7 +309,7 @@ def build(
     if not snapshot.listings:
         raise ValueError("there are no listings to release")
 
-    month = _order(name)[0]
+    month = month_revision(name)[0]
     names = {(z["level"], z["code"]): z["name"] for z in snapshot.zones}
     names["city", "bogota"] = "Bogotá"
     market = [
@@ -338,7 +321,9 @@ def build(
             rules["min_sample"],
         )
     ]
-    earlier = [r for r in releases(directory) if _order(r.name) < _order(name)]
+    earlier = [
+        r for r in releases(directory) if month_revision(r.name) < month_revision(name)
+    ]
     previous = None
     if earlier:
         text = (earlier[-1] / "metadata.json").read_text(encoding="utf-8")
@@ -360,7 +345,9 @@ def build(
             # The series so far (FR-35), without an older build of this month.
             old = pq.read_table(earlier[-1] / f"market_{level}.parquet")
             rows = [
-                row for row in old.to_pylist() if _order(row["release"])[0] != month
+                row
+                for row in old.to_pylist()
+                if month_revision(row["release"])[0] != month
             ] + rows
         _write_market(partial, level, rows)
     for level, filename in (("barrio", "barrios"), ("localidad", "localidades")):
@@ -403,3 +390,67 @@ def containing(data_dir: Path, source: str, external_id: str) -> list[str]:
         if (source, external_id) in rows:
             found.append(path.name)
     return found
+
+
+def redact(data_dir: Path, *, built_at: datetime | None = None) -> list[Path]:
+    """
+    Take suppressed listings out of the releases already built (FR-25).
+
+    Each month whose newest build holds one gets a new -rN build: the same data
+    without those listings. Figures by zone name no listing and stay as they were.
+    """
+    directory = data_dir / "releases"
+    gone = {(r["source"], r["external_id"]) for r in suppression.requests(data_dir)}
+    newest = {month_revision(p.name)[0]: p for p in releases(directory)}
+    built = []
+    for month, path in sorted(newest.items()):
+        listings = pq.read_table(path / "listings.parquet").to_pylist()
+        removed = {
+            row["listing_id"]
+            for row in listings
+            if (row["source"], row["external_id"]) in gone
+        }
+        if not removed:
+            continue
+        name = f"bogota-{month}-r{month_revision(path.name)[1] + 1}"
+        partial = directory / f".{name}.part"
+        shutil.rmtree(partial, ignore_errors=True)
+        shutil.copytree(path, partial)
+        history = pq.read_table(path / "price_history.parquet").to_pylist()
+        for filename, rows, schema in (
+            ("listings.parquet", listings, LISTING),
+            ("price_history.parquet", history, HISTORY),
+        ):
+            kept = [row for row in rows if row["listing_id"] not in removed]
+            _write_table(partial / filename, kept, schema)
+        # The series rows of this build carry its new name.
+        for level in ("city", "localidad", "barrio"):
+            rows = pq.read_table(path / f"market_{level}.parquet").to_pylist()
+            for row in rows:
+                if row["release"] == path.name:
+                    row["release"] = name
+            _write_market(partial, level, rows)
+        for filename in ("zones_barrios.geojson", "zones_localidades.geojson"):
+            zones = json.loads((path / filename).read_text(encoding="utf-8"))
+            zones["release"] = name
+            (partial / filename).write_text(
+                json.dumps(zones, ensure_ascii=False), encoding="utf-8"
+            )
+        metadata = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
+        metadata.update(
+            release=name,
+            built_at=(built_at or datetime.now(UTC)).isoformat(),
+            redacted_from=path.name,
+            removed_listings=len(removed),
+            files=[
+                _checksum(file)
+                for file in sorted(partial.iterdir())
+                if file.name != "metadata.json"
+            ],
+        )
+        (partial / "metadata.json").write_text(
+            json.dumps(metadata, indent=1, ensure_ascii=False), encoding="utf-8"
+        )
+        partial.rename(directory / name)
+        built.append(directory / name)
+    return built

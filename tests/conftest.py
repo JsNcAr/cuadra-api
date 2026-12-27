@@ -3,6 +3,7 @@
 import os
 import uuid
 from collections.abc import Iterator
+from contextlib import contextmanager
 from urllib.parse import urlsplit, urlunsplit
 
 import psycopg
@@ -15,9 +16,9 @@ from cuadra.pipeline.cli import upgrade
 load_dotenv(find_dotenv(usecwd=True))
 
 
-@pytest.fixture
-def database() -> Iterator[str]:
-    """The URL of an empty, migrated database."""
+@contextmanager
+def _database() -> Iterator[str]:
+    """The URL of a new, empty database, dropped afterwards."""
     server = os.getenv("CUADRA_TEST_DATABASE_URL")
     if not server:
         pytest.skip("CUADRA_TEST_DATABASE_URL is not set")
@@ -27,8 +28,22 @@ def database() -> Iterator[str]:
         create = sql.SQL("CREATE DATABASE {}").format(sql.Identifier(name))
         admin.execute(create)
         try:
-            upgrade(url)
             yield url
         finally:
             drop = sql.SQL("DROP DATABASE {} WITH (FORCE)")
             admin.execute(drop.format(sql.Identifier(name)))
+
+
+@pytest.fixture
+def database() -> Iterator[str]:
+    """A migrated home database."""
+    with _database() as url:
+        upgrade(url)
+        yield url
+
+
+@pytest.fixture
+def server_database() -> Iterator[str]:
+    """An empty database for the API."""
+    with _database() as url:
+        yield url

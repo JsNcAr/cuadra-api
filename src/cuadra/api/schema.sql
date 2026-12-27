@@ -1,19 +1,21 @@
--- Cuadra server database: a read-only copy of one release. The importer loads
--- schema api_next, then swaps it for api in one transaction (NFR-04).
+-- The server database: a read-only copy of one release. The importer creates
+-- these tables in a new schema, fills them, and swaps it for `api` (NFR-04).
+-- {schema} is replaced by that name.
 
 CREATE EXTENSION IF NOT EXISTS postgis;
-CREATE SCHEMA api;
+CREATE SCHEMA {schema};
 
-CREATE TABLE api.release (
+CREATE TABLE {schema}.release (
     name                 text PRIMARY KEY,      -- bogota-2027-01
     built_at             timestamptz NOT NULL,
-    methodology_version  text NOT NULL,
-    stats                jsonb NOT NULL,
+    licence              text NOT NULL,
+    flag_rules_version   text,
+    is_current           boolean NOT NULL,      -- the one the other tables hold
     files                jsonb NOT NULL         -- name, size, sha256
 );
 
 -- One flat row per listing: the columns of publish.listing.
-CREATE TABLE api.listing (
+CREATE TABLE {schema}.listing (
     listing_id      uuid PRIMARY KEY,
     property_id     uuid,
     dataset         text NOT NULL,
@@ -56,31 +58,31 @@ CREATE TABLE api.listing (
         GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)) STORED
 );
 -- listing_id is the cursor, so it closes each filter index.
-CREATE INDEX listing_barrio_ix    ON api.listing (barrio_code, listing_id);
-CREATE INDEX listing_localidad_ix ON api.listing (localidad_code, listing_id);
-CREATE INDEX listing_sale_ix      ON api.listing (sale_price_cop) WHERE sale_price_cop IS NOT NULL;
-CREATE INDEX listing_rent_ix      ON api.listing (rent_price_cop) WHERE rent_price_cop IS NOT NULL;
-CREATE INDEX listing_geom_gix     ON api.listing USING gist (geom);
+CREATE INDEX listing_barrio_ix    ON {schema}.listing (barrio_code, listing_id);
+CREATE INDEX listing_localidad_ix ON {schema}.listing (localidad_code, listing_id);
+CREATE INDEX listing_sale_ix      ON {schema}.listing (sale_price_cop) WHERE sale_price_cop IS NOT NULL;
+CREATE INDEX listing_rent_ix      ON {schema}.listing (rent_price_cop) WHERE rent_price_cop IS NOT NULL;
+CREATE INDEX listing_geom_gix     ON {schema}.listing USING gist (geom);
 
-CREATE TABLE api.price_history (
-    listing_id   uuid NOT NULL REFERENCES api.listing,
+CREATE TABLE {schema}.price_history (
+    listing_id   uuid NOT NULL REFERENCES {schema}.listing,
     operation    text NOT NULL,
     observed_at  timestamptz NOT NULL,
     price_cop    bigint,
     PRIMARY KEY (listing_id, operation, observed_at)
 );
 
-CREATE TABLE api.zone (
+CREATE TABLE {schema}.zone (
     level       text NOT NULL,
     code        text NOT NULL,
     name        text,
-    geom        geometry(MultiPolygon, 4326) NOT NULL,  -- simplified for the web
+    geom        geometry(Geometry, 4326) NOT NULL,      -- simplified for the web
     PRIMARY KEY (level, code)
 );
 
 -- Aggregates are computed when the release is built, never per request. A
 -- release carries the whole series (FR-35).
-CREATE TABLE api.zone_stat (
+CREATE TABLE {schema}.zone_stat (
     release              text NOT NULL,
     level                text NOT NULL,         -- city, localidad, barrio
     code                 text NOT NULL,

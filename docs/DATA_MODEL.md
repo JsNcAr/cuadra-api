@@ -5,7 +5,7 @@ Status: proposed, 2026-12-27.
 The home database is defined by the Alembic migrations in
 [migrations/](../migrations/versions/0001_initial.sql), which are the source of
 truth. The server database is still a design, in
-[schema_server.sql](schema_server.sql). This page explains both.
+[schema.sql](../src/cuadra/api/schema.sql). This page explains both.
 
 ## Two databases
 

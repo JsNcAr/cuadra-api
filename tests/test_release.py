@@ -10,7 +10,13 @@ import pytest
 from cuadra.core.scrub import scrub_address
 from cuadra.pipeline.release import suppression
 from cuadra.pipeline.release.aggregates import zone_stats
-from cuadra.pipeline.release.build import LISTING, Blocked, build, containing
+from cuadra.pipeline.release.build import (
+    LISTING,
+    Blocked,
+    build,
+    containing,
+    redact,
+)
 from cuadra.pipeline.release.gate import problems
 
 from . import portal_results as results
@@ -156,3 +162,13 @@ def test_a_release_holds_public_data_only(database: str, tmp_path: Path) -> None
         "bogota-2027-01-r2",
         "bogota-2027-02",
     }
+    # An older month is redacted, not rebuilt from today's data.
+    suppression.add(tmp_path, "metrocuadrado", "M2", "asked")
+    redacted = redact(tmp_path)
+    assert [path.name for path in redacted] == [
+        "bogota-2027-01-r3",
+        "bogota-2027-02-r2",
+    ]
+    for path in redacted:
+        assert pq.read_table(path / "listings.parquet").num_rows == 0
+    assert redact(tmp_path) == []

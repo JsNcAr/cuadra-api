@@ -96,6 +96,28 @@ read the reasons, then add `--override "why"` if they are expected.
 For a removal request, run `suppress <source> <external_id>`. It names the
 releases that hold the listing and need a `-r2` build.
 
+## API
+
+The server database holds one release and nothing else. Set
+`CUADRA_API_DATABASE_URL` in `.env`, then:
+
+```sh
+docker compose exec db createdb -U cuadra cuadra_api   # once
+set -a; . ./.env; set +a
+uv run python -m cuadra.api import data/releases
+uv run uvicorn --factory cuadra.api.main:create_app
+```
+
+The documentation is at `http://127.0.0.1:8000/api/v1/docs`, and the contract in
+[openapi.json](openapi.json). After changing a route or a model, run
+`uv run python -m cuadra.api openapi > openapi.json`.
+
+`import` serves the newest release in the directory and **deletes older builds of
+the same month**, so point it at the server's copy of the releases.
+
+Deploying: [docs/DEPLOY.md](docs/DEPLOY.md). Removal requests:
+[docs/REMOVAL.md](docs/REMOVAL.md).
+
 ## Licence
 
 - Code: [MIT](LICENSE).

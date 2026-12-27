@@ -182,10 +182,10 @@ come later. Credit IDECA for the boundaries.
 
 Built from `basic_api`.
 
-**Keep:** config, logging, request ID, health check, body limit, tests, CI,
-release script.
+**Keep:** settings, request ID, health check, body limit, tests, CI.
 **Drop:** users, JWT, the client API key, the example route.
-**Change:** Alembic instead of `create_all`; run uvicorn with `--proxy-headers`
+**Change:** no ORM, and no migrations on the server, since each import creates
+the tables ([schema.sql](../src/cuadra/api/schema.sql)); run uvicorn with `--proxy-headers`
 and `--forwarded-allow-ips` set to Caddy's address, so rate limits see real clients.
 
 Read-only, no key, rate limited per IP (start at 60 requests a minute).
@@ -195,7 +195,7 @@ Read-only, no key, rate limited per IP (start at 60 requests a minute).
 | `GET /api/v1/listings` | listings, filtered by operation, zone, price, area, rooms, stratum, active |
 | `GET /api/v1/listings/{id}` | one listing with its price history, address, portal URL and exact point |
 | `GET /api/v1/zones` | zones as GeoJSON with their figures |
-| `GET /api/v1/market` | aggregates by zone, operation, type, stratum |
+| `GET /api/v1/market` | aggregates by zone, operation and stratum |
 | `GET /api/v1/market/series` | the same over time |
 | `GET /api/v1/releases` | releases and file links |
 

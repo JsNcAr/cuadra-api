@@ -66,5 +66,5 @@ jobs:
           version: ${{ env.UV_VERSION }}
           enable-cache: true
       - run: uv sync --locked --no-default-groups --group api
-      - run: uv run --no-sync python -c "import cuadra.api, fastapi, uvicorn"
+      - run: uv run --no-sync python -c "import cuadra.api.__main__, uvicorn"
       - run: uv run --no-sync python -c "import importlib.util as u; assert u.find_spec('scrapy') is None"

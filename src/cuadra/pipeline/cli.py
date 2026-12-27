@@ -12,6 +12,7 @@ Command line of the pipeline.
     uv run python -m cuadra.pipeline labels sample  # CSV files to check by hand
     uv run python -m cuadra.pipeline release bogota-2027-01
     uv run python -m cuadra.pipeline suppress fincaraiz <external_id>
+    uv run python -m cuadra.pipeline redact      # take them out of built releases
 
 `--max-pages` makes a short trial run, recorded as partial.
 """
@@ -42,7 +43,7 @@ from .quality import labels
 from .quality.enrich import enrich
 from .quality.flags import load_rules
 from .release import suppression
-from .release.build import Blocked, build, containing
+from .release.build import Blocked, build, containing, redact
 
 SOURCES: dict[str, tuple[type[PortalSpider], str]] = {
     "fincaraiz": (fincaraiz.FincaraizSpider, fincaraiz.BASE_URL),
@@ -144,7 +145,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     suppress_command.add_argument("source", choices=suppression.SOURCES)
     suppress_command.add_argument("external_id")
     suppress_command.add_argument("--note", default="")
+    redact_command = commands.add_parser(
+        "redact", help="take suppressed listings out of built releases"
+    )
     for command_parser in (
+        redact_command,
         layers_command,
         labels_command,
         release_command,
@@ -200,7 +205,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         held = containing(args.data_dir, args.source, args.external_id)
         print("recorded; the next release leaves it out")
         if held:
-            print("releases to replace with a -rN build:", *held)
+            print("releases that hold it, to replace with `redact`:", *held)
+        return 0
+    if args.command == "redact":
+        for path in redact(args.data_dir):
+            print("built", path)
         return 0
     if args.command == "upgrade":
         upgrade(database_url())
