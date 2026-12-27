@@ -21,7 +21,8 @@ A portfolio project first. Its readers, in order:
 - Apartments in urban Bogota, for sale and for rent.
 - Two sources: Fincaraiz and Metrocuadrado.
 - Weekly collection with price history.
-- Enrichment with localidad, barrio, estrato and distance to TransMilenio.
+- Enrichment with localidad, barrio, estrato and distance to TransMilenio, parks
+  and malls.
 - A read-only API with listings, one listing with its history, zones and market
   aggregates.
 - Downloadable release files with the full listing data.
@@ -31,7 +32,7 @@ The website is part of the project and has its own documents in `cuadra-web`.
 
 ## Later
 
-Ciencuadras and Habi; parks, malls and Metro line 1; rental yield; price models;
+Ciencuadras and Habi; Metro line 1; a longer mall list; rental yield; price models;
 the April 2025 listings as a separate historical category (FR-27);
 importing the 2023-2024 datasets.
 

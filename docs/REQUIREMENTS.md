@@ -28,6 +28,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | FR-15 | Assign localidad, barrio and estrato from official layers | Must | Known coordinates give known zones |
 | FR-16 | Compute distance to the nearest TransMilenio station | Should | Known points give known distances |
 | FR-17 | Flag listings that break the quality rules and leave them out of aggregates | Should | A fixture outlier is flagged and does not change its zone figure |
+| FR-18 | Compute distance to the nearest park and mall | Should | Known points give known distances |
 
 ## Releases
 
@@ -89,6 +90,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | 2026-12-27 | All parks in the city layer count |
 | 2026-12-27 | Malls: the Builker list for now, to be expanded later |
 | 2026-12-27 | Outliers are flagged and left out of aggregates (FR-17) |
+| 2026-12-27 | Park and mall distances are part of v0.1 (FR-18) |
 
 ## Open questions
 

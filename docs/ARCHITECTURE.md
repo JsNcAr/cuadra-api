@@ -67,13 +67,14 @@ Rules:
 - Every response is written to the raw archive before parsing, so a parser fix
   can reprocess old weeks.
 - Before adding a source, read its terms of use and robots.txt and record the
-  result in `docs/sources.md`.
+  result in [DATA_SOURCES.md](DATA_SOURCES.md).
 
 ### Validation
 
 - A Pydantic model per source maps to one `ListingRecord` in `core`.
 - A record that fails goes to a quarantine table with the reason.
-- Ranges (price, area, price per m2) live in one config file.
+- Ranges and quality rules live in `config/` (see
+  [DATA_QUALITY.md](DATA_QUALITY.md)).
 
 ### History
 
@@ -229,18 +230,7 @@ host, so `connect-src 'self'` still holds.
 
 ## Build order
 
-1. `core`, one spider (Fincaraiz), raw archive, database, validation. Start
-   weekly crawls by hand: history only grows while they run.
-2. Second source (Metrocuadrado), property matching, enrichment, first release.
-3. API: import and listing endpoints.
-4. Website: map, barrio pages, listings, downloads.
-5. Import older data: the April 2025 snapshot and the original's 2023-2024
-   releases. Their fields have not been compared with this schema.
-6. Trends, rental yield, price models.
-
-The systemd timers come last in v0.1.
-
-Publish nothing until step 2's release has been reviewed by hand.
+See [ROADMAP.md](ROADMAP.md).
 
 ## Open decisions
 

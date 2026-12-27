@@ -18,8 +18,7 @@ behind Cuadra. The website lives in
 | [Data model](docs/DATA_MODEL.md) | Tables, diagrams, PostGIS and performance |
 | [Data quality](docs/DATA_QUALITY.md) | Hard limits and outlier analysis |
 | [Map layers](docs/MAP_LAYERS.md) | Where zones and places come from |
-
-Still to be written: roadmap.
+| [Roadmap](docs/ROADMAP.md) | Milestones, their order and exit checks |
 
 ## Licence
 
