@@ -19,6 +19,17 @@ read fill rates as indications.
 
 ## Fincaraiz
 
+**Result limit (found by the first full crawl, 2026-12-27).** A query reports
+its full total and page count, but serves only about 10,000 distinct listings:
+from page 477 of 1,024 it repeats earlier ones. That crawl saw 9,995 of 21,500
+sales and 7,346 of 7,354 rentals. Sales are therefore split with
+`?&stratum[]=N` (0 to 6, and 110), none of which exceeds the limit (largest:
+stratum 6, 7,255). Those values added up to 21,411, so about 0.4% of sales have
+none and can be missed.
+
+With the split, a full crawl on 2026-12-27 saw 21,342 of 21,500 sales (99.3%)
+and 7,354 of 7,354 rentals, in 1,375 requests and 27 minutes.
+
 ### Access
 
 - `/venta/apartamentos/bogota/bogota-dc`, then `/pagina2` and so on.
@@ -56,6 +67,9 @@ Do not store `owner`, `seller`, `description` or images.
   as long as the data stays completely free.
 
 ## Metrocuadrado
+
+A full split crawl on 2026-12-27 saw 28,888 of 28,891 sales and 9,629 of 9,638
+rentals, in 778 requests and 13 minutes.
 
 ### Access
 
@@ -132,7 +146,3 @@ A detail page (`/inmueble/...`) had `propertyId`, `salePrice`, `rentPrice`,
    notice. Using it carries more risk than reading public pages.
 2. Some Fincaraiz listings set `showAddress` to false and still carry an address.
    Recommended: do not publish the address for those.
-3. Are all 21,500 results distinct? One listing repeated between two rent pages,
-   so a crawl must de-duplicate by ID. Only a full crawl can answer this.
-4. Does a full split crawl of Metrocuadrado return every listing? Only the
-   counts were checked. Do `from` offsets need a step of 50?

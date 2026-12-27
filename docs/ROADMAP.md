@@ -118,6 +118,5 @@ FR-06, FR-14, FR-16, FR-17, FR-18, FR-26, FR-35, FR-36 and NFR-01, NFR-02, NFR-0
 
 | Risk | Retired in |
 |---|---|
-| The Metrocuadrado split misses listings; only counts have been checked | M1 |
 | Its API key changes or is refused | watched from M1; Fincaraiz works without it |
 | Outlier thresholds are untested against real adverts | M3 |

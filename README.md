@@ -4,8 +4,8 @@ Bogota apartment prices, listing by listing: the data pipeline and the public AP
 behind Cuadra. The website lives in
 [cuadra-web](https://github.com/JsNcAr/cuadra-web).
 
-**Status:** skeleton (milestone M0 of the [roadmap](docs/ROADMAP.md)). Nothing
-is collected yet.
+**Status:** collecting (milestone M1 of the [roadmap](docs/ROADMAP.md)). Nothing
+is published yet.
 
 ## Development
 
@@ -17,6 +17,25 @@ uv run pytest
 ```
 
 Lint and type commands are in [AGENTS.md](AGENTS.md).
+
+## Collecting
+
+Run from the repository root, once a week per source. Metrocuadrado needs
+`METROCUADRADO_API_KEY` in `.env` (see `.env.example`).
+
+```sh
+uv run python -m cuadra.pipeline crawl fincaraiz
+uv run python -m cuadra.pipeline crawl metrocuadrado
+```
+
+Every response is saved under `data/raw/<source>/<run>/` before it is parsed,
+with a `run.json` record. The run is `complete` when it saw at least 98% of the
+portal's own total with no failed request. The exit code is 0 for complete, 1
+for partial and 2 for failed. Saved responses hold contact details, so `data/`
+is never committed.
+
+`--max-pages 3` makes a short trial run, and `recount <run directory>` parses a
+stored run again without the network.
 
 ## Documents
 

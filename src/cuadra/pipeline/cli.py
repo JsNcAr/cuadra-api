@@ -1,0 +1,103 @@
+"""
+Command line of the pipeline.
+
+    uv run python -m cuadra.pipeline crawl fincaraiz
+    uv run python -m cuadra.pipeline crawl metrocuadrado
+    uv run python -m cuadra.pipeline recount data/raw/fincaraiz/<run_id>
+
+`--max-pages` makes a short trial run, recorded as partial.
+"""
+
+import argparse
+import json
+import os
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+from dotenv import find_dotenv, load_dotenv
+from scrapy.crawler import CrawlerProcess
+
+from .archive import Run, read_responses, source_lock
+from .collect import fincaraiz, metrocuadrado
+from .collect.base import PortalSpider, crawl_settings
+
+SOURCES: dict[str, tuple[type[PortalSpider], str]] = {
+    "fincaraiz": (fincaraiz.FincaraizSpider, fincaraiz.BASE_URL),
+    "metrocuadrado": (metrocuadrado.MetrocuadradoSpider, metrocuadrado.BASE_URL),
+}
+
+
+def crawl(
+    source: str, data_dir: Path, max_pages: int | None, base_url: str | None
+) -> str:
+    """Run one spider and return the status of the run."""
+    spider, default_url = SOURCES[source]
+    arguments: dict[str, Any] = {}
+    if source == "metrocuadrado":
+        key = os.getenv("METROCUADRADO_API_KEY")
+        if not key:
+            raise SystemExit("METROCUADRADO_API_KEY is not set; see .env.example")
+        arguments["api_key"] = key
+
+    with source_lock(data_dir, source):
+        run = Run(data_dir, source, limited=max_pages is not None)
+        process = CrawlerProcess(crawl_settings())
+        crawler = process.create_crawler(spider)
+        process.crawl(
+            crawler,
+            run=run,
+            base_url=base_url or default_url,
+            max_pages=max_pages,
+            **arguments,
+        )
+        process.start()
+        # Anything but "finished" means Ctrl+C, a signal or an engine error.
+        stats = crawler.stats
+        reason = stats.get_value("finish_reason") if stats else None
+        status = run.finish(interrupted=reason != "finished")
+    print((run.directory / "run.json").read_text(encoding="utf-8"))
+    return status
+
+
+def recount(run_directory: Path) -> dict[str, int]:
+    """Parse a stored run again, with no network access (FR-04)."""
+    record = json.loads((run_directory / "run.json").read_text(encoding="utf-8"))
+    parsers: dict[
+        str, Callable[[str], fincaraiz.SearchPage | metrocuadrado.SearchResult]
+    ] = {
+        "fincaraiz": fincaraiz.parse_search,
+        "metrocuadrado": metrocuadrado.parse_search,
+    }
+    parse = parsers[record["source"]]
+    ids: dict[str, set[str]] = {"sale": set(), "rent": set()}
+    for response in read_responses(run_directory):
+        if response.status != 200:
+            continue
+        rent = "arriendo" in response.url
+        ids["rent" if rent else "sale"].update(parse(response.body).ids)
+    return {operation: len(found) for operation, found in ids.items()}
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    load_dotenv(find_dotenv(usecwd=True))
+    parser = argparse.ArgumentParser(prog="python -m cuadra.pipeline")
+    commands = parser.add_subparsers(dest="command", required=True)
+    crawl_command = commands.add_parser("crawl", help="collect one source")
+    crawl_command.add_argument("source", choices=SOURCES)
+    crawl_command.add_argument("--max-pages", type=int)
+    crawl_command.add_argument("--base-url", help="for tests against a local server")
+    crawl_command.add_argument(
+        "--data-dir",
+        type=Path,
+        default=Path(os.getenv("CUADRA_DATA_DIR") or "data"),
+    )
+    recount_command = commands.add_parser("recount", help="re-parse a stored run")
+    recount_command.add_argument("run_directory", type=Path)
+    args = parser.parse_args(argv)
+
+    if args.command == "recount":
+        print(json.dumps(recount(args.run_directory)))
+        return 0
+    status = crawl(args.source, args.data_dir, args.max_pages, args.base_url)
+    return {"complete": 0, "partial": 1, "failed": 2}[status]
