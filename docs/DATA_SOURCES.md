@@ -52,8 +52,8 @@ Do not store `owner`, `seller`, `description` or images.
 
 - robots.txt for all agents disallows, among others, paths matching
   `/venta/*-y-*` and `/arriendo/*-y-*`. The paths above do not match.
-- **Terms of use: not read.** `/informacion#terminos-y-condiciones` returned no
-  terms text without a browser.
+- **Terms of use:** reviewed by the maintainer (2026-12-27): use is acceptable
+  as long as the data stays completely free.
 
 ## Metrocuadrado
 
@@ -132,8 +132,7 @@ A detail page (`/inmueble/...`) had `propertyId`, `salePrice`, `rentPrice`,
    notice. Using it carries more risk than reading public pages.
 2. Some Fincaraiz listings set `showAddress` to false and still carry an address.
    Recommended: do not publish the address for those.
-3. What do Fincaraiz's terms say? Read them in a browser and record it here.
-4. Are all 21,500 results distinct? One listing repeated between two rent pages,
+3. Are all 21,500 results distinct? One listing repeated between two rent pages,
    so a crawl must de-duplicate by ID. Only a full crawl can answer this.
-5. Does a full split crawl of Metrocuadrado return every listing? Only the
+4. Does a full split crawl of Metrocuadrado return every listing? Only the
    counts were checked. Do `from` offsets need a step of 50?

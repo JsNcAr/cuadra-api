@@ -26,9 +26,9 @@ flowchart LR
 - `core`, `pipeline` and `api` packages; a check that `api` and `pipeline` never
   import each other.
 - CI for lint, types and tests, required before merging (NFR-09).
-- Read Fincaraiz's terms and record them in [DATA_SOURCES.md](DATA_SOURCES.md).
 
-**Exit:** an empty test suite passes in CI and branch protection is on.
+**Exit:** the test suite passes in CI and its checks are required on `main`.
+Until the first releases, the maintainer can still push directly.
 
 ### M1. Collect
 
@@ -120,5 +120,4 @@ FR-06, FR-14, FR-16, FR-17, FR-18, FR-26, FR-35, FR-36 and NFR-01, NFR-02, NFR-0
 |---|---|
 | The Metrocuadrado split misses listings; only counts have been checked | M1 |
 | Its API key changes or is refused | watched from M1; Fincaraiz works without it |
-| Fincaraiz's terms have not been read | M0 |
 | Outlier thresholds are untested against real adverts | M3 |
