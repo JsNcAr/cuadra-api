@@ -27,6 +27,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | FR-14 | Group listings that are the same property, within and across sources | Should | Precision of at least 95% on a hand-labelled sample (p) |
 | FR-15 | Assign localidad, barrio and estrato from official layers | Must | Known coordinates give known zones |
 | FR-16 | Compute distance to the nearest TransMilenio station | Should | Known points give known distances |
+| FR-17 | Flag listings that break the quality rules and leave them out of aggregates | Should | A fixture outlier is flagged and does not change its zone figure |
 
 ## Releases
 
@@ -83,6 +84,11 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | 2026-12-27 | Bulk files carry the full listing data, the same as the API (FR-23) |
 | 2026-12-27 | The minimum sample rule (FR-26) is a `Should` |
 | 2026-12-27 | Price map data is published as GeoJSON (FR-28) |
+| 2026-12-27 | Releases carry price changes only, not every weekly observation |
+| 2026-12-27 | Barrios are the catastral sectors |
+| 2026-12-27 | All parks in the city layer count |
+| 2026-12-27 | Malls: the Builker list for now, to be expanded later |
+| 2026-12-27 | Outliers are flagged and left out of aggregates (FR-17) |
 
 ## Open questions
 

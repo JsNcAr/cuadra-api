@@ -32,6 +32,7 @@ erDiagram
     listing_offer ||--o{ price_observation : priced
     crawl_run ||--o{ price_observation : records
     listing ||--o{ listing_change : changes
+    listing ||--o{ listing_flag : flagged
     listing ||--o| listing_detail : "private text"
     listing ||--o{ listing_image : "private images"
     crawl_run ||--o{ quarantine : rejects
@@ -164,6 +165,8 @@ erDiagram
 | `bigint` keys inside | Smaller and faster to join than UUIDs |
 | Text with `CHECK` instead of enum types | Easier to change in a migration |
 | Money is `bigint` COP, never float | Exact; observed values exceed 32 bits |
+| Barrio means catastral sector | The old barrio source is gone; this layer is official and maintained |
+| Doubtful values are flagged, not deleted | See [DATA_QUALITY.md](DATA_QUALITY.md) |
 | Unknown is `NULL`, never 0 | Portals send 0 for "not given" |
 | An amenity row means "reported". No row means unknown, not "no" | Portals only list what a publisher ticked |
 | Age is a range | Portals use different bands |
@@ -293,7 +296,7 @@ an area of 9,090 m². Records outside the limits in
 April data those limits catch 22 areas, 35 admin fees, 23 sale prices and 38
 rents.
 
-## Open questions
+## Related
 
-1. Where do the official estrato-by-block and park layers come from? Both need a
-   source and licence recorded before import.
+Layer sources are in [MAP_LAYERS.md](MAP_LAYERS.md). Outlier rules are in
+[DATA_QUALITY.md](DATA_QUALITY.md).

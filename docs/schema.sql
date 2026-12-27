@@ -29,7 +29,7 @@ CREATE TABLE core.property_type (
 
 CREATE TABLE core.zone (
     id         integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    level      text NOT NULL CHECK (level IN ('localidad', 'barrio', 'estrato_block')),
+    level      text NOT NULL CHECK (level IN ('localidad', 'barrio', 'estrato_block')),  -- barrio: catastral sector
     code       text NOT NULL,           -- the layer's own identifier
     name       text,
     parent_id  integer REFERENCES core.zone,
@@ -203,6 +203,17 @@ CREATE TABLE core.listing_poi (          -- nearest place of each layer
     PRIMARY KEY (listing_id, layer_id)
 );
 
+-- Quality rules a listing breaks (config/outliers.toml). Recomputed, not history.
+CREATE TABLE core.listing_flag (
+    listing_id     bigint NOT NULL REFERENCES core.listing ON DELETE CASCADE,
+    operation      text CHECK (operation IN ('sale', 'rent')),  -- null: whole listing
+    rule           text NOT NULL,
+    score          numeric,
+    rules_version  text NOT NULL,
+    flagged_at     timestamptz NOT NULL DEFAULT now(),
+    UNIQUE NULLS NOT DISTINCT (listing_id, operation, rule)
+);
+
 CREATE TABLE core.suppression (          -- removal requests
     source_id     smallint NOT NULL REFERENCES core.source,
     external_id   text NOT NULL,
@@ -284,7 +295,10 @@ SELECT l.public_id AS listing_id,
                    JOIN core.attribute_definition d ON d.key = e.key AND d.is_public), '{}') AS attributes,
        l.first_seen_at,
        l.last_seen_at,
-       COALESCE(sale.is_active, false) OR COALESCE(rent.is_active, false) AS is_active
+       COALESCE(sale.is_active, false) OR COALESCE(rent.is_active, false) AS is_active,
+       -- 'rule' for the whole listing, 'sale:rule' or 'rent:rule' for one offer
+       COALESCE((SELECT array_agg(concat_ws(':', f.operation, f.rule) ORDER BY f.operation, f.rule)
+                   FROM core.listing_flag f WHERE f.listing_id = l.id), '{}') AS quality_flags
   FROM core.listing l
   JOIN core.source s ON s.id = l.source_id
   JOIN core.property_type t ON t.id = l.property_type_id

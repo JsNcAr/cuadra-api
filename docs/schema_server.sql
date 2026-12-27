@@ -51,6 +51,7 @@ CREATE TABLE api.listing (
     first_seen_at   timestamptz NOT NULL,
     last_seen_at    timestamptz NOT NULL,
     is_active       boolean NOT NULL,
+    quality_flags   text[] NOT NULL,
     geom            geometry(Point, 4326)
         GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)) STORED
 );

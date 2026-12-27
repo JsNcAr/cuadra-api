@@ -16,6 +16,8 @@ behind Cuadra. The website lives in
 | [Decisions](docs/adr/) | Architecture decision records |
 | [Data sources](docs/DATA_SOURCES.md) | What each portal exposes, and its rules |
 | [Data model](docs/DATA_MODEL.md) | Tables, diagrams, PostGIS and performance |
+| [Data quality](docs/DATA_QUALITY.md) | Hard limits and outlier analysis |
+| [Map layers](docs/MAP_LAYERS.md) | Where zones and places come from |
 
 Still to be written: roadmap.
 

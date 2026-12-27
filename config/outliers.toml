@@ -1,0 +1,20 @@
+# Rules that flag a listing (docs/DATA_QUALITY.md). A flagged listing stays
+# visible and is left out of aggregates. Change `version` with any value here.
+
+version = "1"
+
+[price_m2_range]          # price divided by area, in COP
+sale_min = 1_000_000
+sale_max = 30_000_000
+rent_min = 8_000
+rent_max = 200_000
+
+[area_per_bedroom]
+min_m2 = 10
+
+[admin_fee_over_rent]
+enabled = true
+
+[price_m2_outlier]        # modified z-score of ln(price per m2)
+min_group_size = 30
+max_score = 3.5
