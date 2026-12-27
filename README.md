@@ -1,0 +1,22 @@
+# Cuadra API
+
+Bogota apartment prices, listing by listing: the data pipeline and the public API
+behind Cuadra. The website lives in
+[cuadra-web](https://github.com/JsNcAr/cuadra-web).
+
+**Status:** planning. There is no code yet.
+
+## Documents
+
+| Document | Contents |
+|---|---|
+| [Scope](docs/SCOPE.md) | The problem, the first release and what is left out |
+| [Requirements](docs/REQUIREMENTS.md) | Numbered functional and non-functional requirements |
+| [Architecture](docs/ARCHITECTURE.md) | Draft design of the pipeline, database, releases and API |
+| [Decisions](docs/adr/) | Architecture decision records |
+
+Still to be written: data sources, data model, roadmap.
+
+## Licence
+
+[MIT](LICENSE).
