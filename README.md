@@ -14,8 +14,9 @@ behind Cuadra. The website lives in
 | [Requirements](docs/REQUIREMENTS.md) | Numbered functional and non-functional requirements |
 | [Architecture](docs/ARCHITECTURE.md) | Draft design of the pipeline, database, releases and API |
 | [Decisions](docs/adr/) | Architecture decision records |
+| [Data sources](docs/DATA_SOURCES.md) | What each portal exposes, and its rules |
 
-Still to be written: data sources, data model, roadmap.
+Still to be written: data model, roadmap.
 
 ## Licence
 
