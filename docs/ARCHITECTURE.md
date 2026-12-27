@@ -99,19 +99,8 @@ licence and download date.
 
 ## Database (home)
 
-| Table | Key columns |
-|---|---|
-| `source` | id, name, terms_checked_at |
-| `crawl_run` | id, source_id, started_at, finished_at, status, counts |
-| `listing` | id (UUIDv7), source_id, external_id, property_id, first_seen, last_seen, active; unique (source_id, external_id) |
-| `listing_detail` | listing_id, operation, type, area_m2, rooms, bathrooms, parking, stratum, age_band, admin_fee, amenities, exact point |
-| `price_observation` | listing_id, crawl_run_id, operation, price_cop |
-| `property` | id (UUIDv7), zone_id |
-| `zone` | id, level, name, parent_id, geometry |
-| `quarantine` | crawl_run_id, raw_ref, reason |
-| `release` | id, built_at, methodology_version, stats |
-
-Prices are integers in COP. Timestamps are UTC.
+PostgreSQL with PostGIS. Tables, diagrams and reasons are in
+[DATA_MODEL.md](DATA_MODEL.md). Prices are integers in COP. Timestamps are UTC.
 
 ## Public data
 

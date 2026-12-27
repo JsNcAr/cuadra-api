@@ -15,8 +15,9 @@ behind Cuadra. The website lives in
 | [Architecture](docs/ARCHITECTURE.md) | Draft design of the pipeline, database, releases and API |
 | [Decisions](docs/adr/) | Architecture decision records |
 | [Data sources](docs/DATA_SOURCES.md) | What each portal exposes, and its rules |
+| [Data model](docs/DATA_MODEL.md) | Tables, diagrams, PostGIS and performance |
 
-Still to be written: data model, roadmap.
+Still to be written: roadmap.
 
 ## Licence
 

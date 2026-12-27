@@ -1,0 +1,18 @@
+# Hard limits for a listing value. A record outside them goes to quarantine with
+# the reason, and is not loaded. Base values from the April 2025 data
+# (docs/DATA_MODEL.md). Unknown (null) values are not checked.
+
+[area_m2]
+min = 15
+max = 1000
+
+[admin_fee_cop]
+max = 20_000_000
+
+[sale_price_cop]
+min = 50_000_000
+max = 30_000_000_000
+
+[rent_price_cop]
+min = 400_000
+max = 100_000_000
