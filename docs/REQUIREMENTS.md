@@ -81,7 +81,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | 2026-12-27 | The April 2025 listings are published as a separate historical category (FR-27) |
 | 2026-12-27 | Property matching (FR-14) is a `Should` |
 | 2026-12-27 | The API limit of 60 requests a minute stands (NFR-03) |
-| 2026-12-27 | Licence: MIT |
+| 2026-12-27 | Licence: MIT for the code, CC BY-NC-SA 4.0 for the data |
 | 2026-12-27 | Bulk files carry the full listing data, the same as the API (FR-23) |
 | 2026-12-27 | The minimum sample rule (FR-26) is a `Should` |
 | 2026-12-27 | Price map data is published as GeoJSON (FR-28) |

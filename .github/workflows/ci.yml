@@ -1,0 +1,54 @@
+# Lint and tests on every push to main and every pull request.
+#
+# uv reads Python from .python-version and fails if uv.lock is out of date.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.1"
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync black --check src tests
+      - run: uv run --no-sync flake8 src tests
+      - run: uv run --no-sync mypy
+      - run: uv run --no-sync pip-audit --progress-spinner off --skip-editable
+
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync python -X warn_default_encoding -m pytest
+
+  server-install:
+    # What the server installs: the API must work and the crawler must be absent.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+      - run: uv sync --locked --no-default-groups --group api
+      - run: uv run --no-sync python -c "import cuadra.api, fastapi, uvicorn"
+      - run: uv run --no-sync python -c "import importlib.util as u; assert u.find_spec('scrapy') is None"
