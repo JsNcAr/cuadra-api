@@ -110,6 +110,17 @@ def _load(cursor: psycopg.Cursor[Any], current: Path, listed: list[Path]) -> Non
         )
 
 
+def _point_to(directory: Path, release: Path) -> None:
+    """
+    Name the served release where the web server can send it (FR-53), so the
+    website finds its files while the API is down.
+    """
+    content = {"release": release.name, "built_at": _metadata(release)["built_at"]}
+    partial = directory / ".latest.json.part"
+    partial.write_text(json.dumps(content), encoding="utf-8")
+    partial.replace(directory / "latest.json")
+
+
 def import_releases(url: str, directory: Path) -> str:
     """
     Serve the newest release in `directory` and list the newest build of each
@@ -136,6 +147,7 @@ def import_releases(url: str, directory: Path) -> str:
         cursor.execute("DROP SCHEMA IF EXISTS api CASCADE")
         cursor.execute("ALTER SCHEMA api_next RENAME TO api")
 
+    _point_to(directory, current)
     for release in found:
         if release not in listed:
             logger.info("deleting replaced build %s", release.name)

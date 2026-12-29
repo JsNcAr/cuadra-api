@@ -79,6 +79,9 @@ sudo cat "$CUADRA_API_ENV_FILE" | sudo -u "$CUADRA_USER" sh -c \
 curl -s "http://127.0.0.1:$CUADRA_API_PORT/health"
 ```
 
+The import also writes `latest.json` in the releases folder, which tells the
+website which release to read.
+
 Requests keep being answered during the import. To go back, move the newer
 release out of the folder and import again.
 

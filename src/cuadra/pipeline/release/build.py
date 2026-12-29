@@ -26,7 +26,7 @@ from psycopg.rows import dict_row
 from cuadra.core.releases import NAME, month_revision, releases
 from cuadra.core.scrub import scrub_address
 
-from . import suppression
+from . import suppression, webfiles
 from .aggregates import FIGURES, zone_stats
 from .gate import problems
 
@@ -358,6 +358,9 @@ def build(
             market,
             name,
         )
+    webfiles.write(
+        partial, name, snapshot.listings, snapshot.operations, snapshot.zones
+    )
     metadata = {
         "release": name,
         "built_at": built_at.isoformat(),
@@ -439,6 +442,7 @@ def redact(data_dir: Path, *, built_at: datetime | None = None) -> list[Path]:
             (partial / filename).write_text(
                 json.dumps(zones, ensure_ascii=False), encoding="utf-8"
             )
+        webfiles.redact(partial, name, removed)
         metadata = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
         metadata.update(
             release=name,

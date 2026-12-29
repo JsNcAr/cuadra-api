@@ -146,6 +146,8 @@ market_localidad.csv / .parquet
 market_barrio.csv / .parquet
 zones_barrios.geojson       boundaries with figures, for the price map
 zones_localidades.geojson
+map_rent.json / map_sale.json   what the website filters (MAP_FILE.md)
+links_{rent,sale}_N.json    identifiers and portal links, in the same order
 metadata.json               counts, source mix, dropped rows, crawl dates, checksums
 ```
 

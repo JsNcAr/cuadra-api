@@ -1,14 +1,16 @@
 """What a release holds, leaves out and refuses."""
 
+import gzip
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pyarrow.parquet as pq
 import pytest
 
 from cuadra.core.scrub import scrub_address
-from cuadra.pipeline.release import suppression
+from cuadra.pipeline.release import suppression, webfiles
 from cuadra.pipeline.release.aggregates import zone_stats
 from cuadra.pipeline.release.build import (
     LISTING,
@@ -90,6 +92,82 @@ def test_figures_count_properties_and_skip_flags() -> None:
     assert (small["status"], small["median_price_m2_cop"]) == ("small_sample", None)
 
 
+def advert(number: int, price: int, **changes: object) -> dict[str, object]:
+    return {
+        **listing(number, price),
+        "listing_id": f"id-{number}",
+        "url": f"https://example.test/{number}",
+        "rent_price_cop": None,
+        "admin_fee_cop": None,
+        "latitude": 4.6 + number / 1000,
+        "longitude": -74.1,
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "parking_spaces": 0,
+        "amenities": ["pool"] if number == 2 else [],
+        "nearby": '{"transmilenio": {"distance_m": 120}}' if number == 1 else "{}",
+        "first_seen_at": datetime(1970, 1, 3, tzinfo=UTC),
+        **changes,
+    }
+
+
+def read_json(path: Path) -> Any:
+    content = json.loads(path.read_text(encoding="utf-8"))
+    packed = path.with_name(f"{path.name}.gz").read_bytes()
+    assert json.loads(gzip.decompress(packed)) == content
+    return content
+
+
+def test_the_map_files_hold_what_the_website_needs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(webfiles, "LINKS_PER_FILE", 2)
+    adverts = [
+        advert(1, 100_000_000, property_id="home"),
+        advert(2, 200_000_000, property_id="home"),
+        advert(3, 300_000_000, latitude=None, quality_flags=["sale:outlier"]),
+        advert(4, 400_000_000, rent_price_cop=2_000_000),
+    ]
+    zones = [
+        {"level": "localidad", "code": "01", "name": "Una"},
+        {"level": "barrio", "code": "a", "name": "Barrio A"},
+    ]
+    active = {"id-1": ["sale"], "id-4": ["rent"]}
+    webfiles.write(tmp_path, "bogota-2027-01", adverts, active, zones)
+
+    sale = read_json(tmp_path / "map_sale.json")
+    columns = sale["columns"]
+    assert sale["rows"] == 4 and {len(v) for v in columns.values()} == {4}
+    # The advert without coordinates sorts first; the others follow northwards.
+    assert columns["price"] == [300_000_000, 100_000_000, 200_000_000, 400_000_000]
+    assert columns["lat"] == [None, 460_100, 100, 200]
+    assert columns["group"] == [0, 1, 1, 0]
+    assert columns["station_m"] == [None, 120, None, None]
+    assert columns["amenities"] == [0, 0, 1, 0] and sale["amenities"] == ["pool"]
+    assert columns["first_seen"] == [2, 2, 2, 2]
+    assert columns["active"] == [0, 1, 0, 0]
+    assert columns["flagged"] == [1, 0, 0, 0]
+    assert columns["barrio"] == [0, 0, 0, 0]
+    assert read_json(tmp_path / "links_sale_1.json") == {
+        "release": "bogota-2027-01",
+        "operation": "sale",
+        "first_row": 2,
+        "id": ["id-2", "id-4"],
+        "url": ["https://example.test/2", "https://example.test/4"],
+    }
+    rent = read_json(tmp_path / "map_rent.json")
+    assert (rent["rows"], rent["columns"]["active"]) == (1, [1])
+
+    webfiles.redact(tmp_path, "bogota-2027-01-r2", {"id-1", "id-4"})
+    sale = read_json(tmp_path / "map_sale.json")
+    assert (sale["release"], sale["rows"]) == ("bogota-2027-01-r2", 2)
+    assert sale["columns"]["lat"] == [None, 460_200]
+    assert read_json(tmp_path / "links_sale_0.json")["id"] == ["id-3", "id-2"]
+    assert not (tmp_path / "links_sale_1.json").exists()
+    assert read_json(tmp_path / "map_rent.json")["rows"] == 0
+    assert not list(tmp_path.glob("links_rent_*"))
+
+
 def test_the_gate_reports_what_changed() -> None:
     built = datetime(2027, 2, 1, tzinfo=UTC)
     before = {
@@ -137,8 +215,12 @@ def test_a_release_holds_public_data_only(database: str, tmp_path: Path) -> None
     }
     rows = pq.read_table(first / "listings.parquet").to_pylist()
     assert [row["external_id"] for row in rows] == ["M1", "M2"]
+    assert read_json(first / "map_sale.json")["rows"] == 2
+    assert len(read_json(first / "links_sale_0.json")["url"]) == 2
     written = json.dumps(rows, default=str)
     for path in first.iterdir():
+        if path.suffix == ".gz":
+            continue
         if path.suffix != ".parquet":
             written += path.read_text(encoding="utf-8")
         else:
@@ -171,4 +253,6 @@ def test_a_release_holds_public_data_only(database: str, tmp_path: Path) -> None
     ]
     for path in redacted:
         assert pq.read_table(path / "listings.parquet").num_rows == 0
+        assert read_json(path / "map_sale.json")["rows"] == 0
+        assert not list(path.glob("links_*"))
     assert redact(tmp_path) == []

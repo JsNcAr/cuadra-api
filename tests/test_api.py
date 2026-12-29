@@ -247,7 +247,12 @@ def test_a_suppressed_listing_leaves_the_server(
     redact(released)
     directory = released / "releases"
     assert import_releases(server_database, directory) == "bogota-2027-01-r2"
-    assert [path.name for path in directory.iterdir()] == ["bogota-2027-01-r2"]
+    assert sorted(path.name for path in directory.iterdir()) == [
+        "bogota-2027-01-r2",
+        "latest.json",
+    ]
+    latest = (directory / "latest.json").read_text(encoding="utf-8")
+    assert json.loads(latest)["release"] == "bogota-2027-01-r2"
     rows = client.get("/api/v1/listings").json()["data"]
     assert ids(rows) == ["M2", "M3"]
 

@@ -19,7 +19,7 @@ FIGURES = (
 KEY = ("level", "code", "operation", "stratum")
 
 
-def _excluded(flags: Sequence[str], operation: str) -> bool:
+def excluded(flags: Sequence[str], operation: str) -> bool:
     """A flag without an operation is about the whole listing."""
     return any(":" not in f or f.startswith(f"{operation}:") for f in flags)
 
@@ -42,7 +42,7 @@ def zone_stats(
         area = listing["area_m2"]
         for operation in operations.get(listing["listing_id"], ()):
             price = listing[f"{operation}_price_cop"]
-            if not price or not area or _excluded(listing["quality_flags"], operation):
+            if not price or not area or excluded(listing["quality_flags"], operation):
                 continue
             home = listing["property_id"] or listing["listing_id"]
             places = [("city", "bogota")] if listing["localidad_code"] else []
