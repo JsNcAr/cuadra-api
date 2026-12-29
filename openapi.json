@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Cuadra API",
-    "description": "\nApartment listings for sale and rent in Bogotá, with price history and figures\nby zone. Read-only, no key, 60/minute requests per client. For bulk use, download\nthe release files (`/releases`).\n\nData: CC BY-NC-SA 4.0, attribution \"Cuadra,\nhttps://github.com/JsNcAr/cuadra-api\". Boundaries: IDECA, CC BY 4.0.\n\nEvery response names the release it came from. To have a listing removed,\nopen an issue at https://github.com/JsNcAr/cuadra-api/issues.\n",
+    "description": "\nApartment listings for sale and rent in Bogotá, with price history and figures\nby zone. Read-only, no key, 60/minute requests per client. For bulk use, download\nthe release files (`/releases`).\n\nData: CC BY-NC-SA 4.0, attribution \"Cuadra,\nhttps://github.com/JsNcAr/cuadra-api\". Boundaries: IDECA, CC BY 4.0.\n\nEvery response names the release it came from. To have a listing removed,\ncontact whoever runs this server.\n",
     "license": {
       "name": "CC BY-NC-SA 4.0"
     },

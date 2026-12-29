@@ -59,6 +59,29 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | FR-37 | Name the release in every data response | Must | Contract test |
 | FR-38 | Serve OpenAPI documentation in production | Must | `/api/v1/docs` answers |
 
+## API for the website
+
+Proposed 2026-12-29 from the website's audience: people looking for a home,
+mainly to rent. Not built. Priorities are for the website's first version.
+
+| ID | Requirement | Priority | Check |
+|---|---|---|---|
+| FR-39 | Filter and sort rentals by monthly cost, rent plus admin fee. A listing that states no admin fee is marked as such | Must | A budget excludes a listing whose rent fits and total does not |
+| FR-40 | Filter by minimum bedrooms, bathrooms and parking spaces | Must | One test per filter |
+| FR-41 | Filter by several barrios or localidades at once | Should | Results are the union |
+| FR-42 | Filter by maximum distance to a TransMilenio station | Should | Known points give known results |
+| FR-43 | Filter by amenities, such as lift, parking or pets allowed | Should | Only listings with all chosen amenities return |
+| FR-44 | Sort by price, price per m2, area or first seen, with cursor paging | Must | Paging visits each result once in every order |
+| FR-45 | Return how many listings match the filters | Should | The count equals the results over all pages |
+| FR-46 | Show a property once, with its other adverts listed | Must | Two matched adverts give one result |
+| FR-47 | Find a listing by its portal link or portal code | Must | A pasted link returns the listing |
+| FR-48 | Return listings similar to a given one | Could | Results share operation, barrio and stratum, with similar area |
+| FR-49 | Filter by a map area (bounding box) | Should | Only points inside return |
+| FR-50 | List barrios and localidades with names and codes, without boundaries | Should | A search box can be filled from it |
+
+Publisher contacts and photos stay unpublished (FR-22): the website sends people
+to the portal's advert for both.
+
 ## Non-functional
 
 | ID | Requirement | Priority | Check |
@@ -73,6 +96,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | NFR-08 | Crawl at most 1 request a second per source (p) | Must | Crawler settings and logs |
 | NFR-09 | Lint, type check and tests pass in CI before merge | Must | Branch protection |
 | NFR-10 | A removal request is handled within 7 days (p) | Must | Contact address published; procedure written |
+| NFR-11 | Anyone can run it on their own machines: no account, folder, disk, port or host name is assumed; each comes from a settings file or the environment | Must | Deployment files render from another operator's settings |
 
 ## Decisions on open questions
 
@@ -92,6 +116,9 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | 2026-12-27 | Outliers are flagged and left out of aggregates (FR-17) |
 | 2026-12-27 | Park and mall distances are part of v0.1 (FR-18) |
 | 2026-12-27 | An impossible admin fee is blanked; it does not reject the listing |
+| 2026-12-29 | The website is for people looking for a home and for portfolio visitors; rent first, sale too |
+| 2026-12-29 | Releases stay monthly for now; more frequent updates may come later |
+| 2026-12-29 | Hosting: the maintainer's home server first, and anyone's through settings (NFR-11) |
 
 ## Open questions
 

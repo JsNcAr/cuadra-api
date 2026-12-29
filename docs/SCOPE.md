@@ -10,11 +10,12 @@ Cuadra collects listings, keeps their history and publishes them.
 
 ## Purpose and audience
 
-A portfolio project first. Its readers, in order:
+Help people looking for a home find one and see what similar homes cost, and
+show the author's work. Updated 2026-12-29. Its readers:
 
-1. People reviewing the author's work: the code, the documents and the live site.
-2. People analysing the Bogota market who want listing-level data.
-3. People looking for a home who want to know what a barrio costs.
+1. People looking for a home, renting first, who follow links to the portals.
+2. Portfolio visitors: the code, the documents and the live site.
+3. People analysing the Bogota market who want listing-level data.
 
 ## In the first release (v0.1)
 

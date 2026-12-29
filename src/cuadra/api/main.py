@@ -228,7 +228,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     contact = (
         f"write to {settings.contact}"
         if settings.contact
-        else ("open an issue at https://github.com/JsNcAr/cuadra-api/issues")
+        else "contact whoever runs this server"
     )
 
     @asynccontextmanager

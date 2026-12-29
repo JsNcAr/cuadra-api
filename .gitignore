@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# One server's deployment settings and the files rendered from them
+/deploy/deploy.env
+/deploy/build/
+
 # Local experiments: throwaway code and anything it saves
 experiments/
 

@@ -3,8 +3,8 @@
 A request is handled within 7 days (NFR-10). Anyone may ask for a listing to be
 removed: the owner, the publisher or the portal.
 
-Requests go to the address in the API documentation (`CUADRA_API_CONTACT`), or
-to the repository's issues when none is set.
+Requests go to the address in the API documentation (`CUADRA_API_CONTACT`). Set
+it before the server is public.
 
 1. Find the listing's source and `external_id`, from its page in the API or its
    portal address.

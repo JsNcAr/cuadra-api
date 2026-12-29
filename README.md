@@ -115,7 +115,7 @@ The documentation is at `http://127.0.0.1:8000/api/v1/docs`, and the contract in
 `import` serves the newest release in the directory and **deletes older builds of
 the same month**, so point it at the server's copy of the releases.
 
-Deploying: [docs/DEPLOY.md](docs/DEPLOY.md). Removal requests:
+Deploying on your own server: [docs/DEPLOY.md](docs/DEPLOY.md). Removal requests:
 [docs/REMOVAL.md](docs/REMOVAL.md).
 
 ## Licence

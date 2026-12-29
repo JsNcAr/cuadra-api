@@ -101,6 +101,19 @@ contract test.
 weekly crawls of both sources without manual fixes, a reviewed release imported,
 and every `Must` requirement passing.
 
+### Website support
+
+FR-39 to FR-50, the API changes the website needs. They can be built beside M6,
+and must be done before the website's listing search.
+
+- Filters, sort orders and counts need new columns and indexes in the server
+  tables (monthly cost, price per m2, station distance) and a cursor that works
+  with each order.
+- One result per property (FR-46) needs a rule for which advert stands for it.
+
+**Exit:** every listing filter and order in the website's design is served by the
+API, tested, and within NFR-02.
+
 ### What can slip
 
 FR-06, FR-14, FR-16, FR-17, FR-18, FR-26, FR-35, FR-36 and NFR-01, NFR-02, NFR-07 are
