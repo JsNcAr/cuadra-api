@@ -1,7 +1,7 @@
 # Release rules (docs/ARCHITECTURE.md, "Releases").
 
 # Aggregates with fewer properties than this are left blank (FR-26).
-min_sample = 30
+min_sample = 10
 # Boundary simplification for the price map, in degrees (about 11 m).
 simplify_degrees = 0.0001
 

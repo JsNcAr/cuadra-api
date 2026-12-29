@@ -103,16 +103,11 @@ and every `Must` requirement passing.
 
 ### Website support
 
-FR-39 to FR-50, the API changes the website needs. They can be built beside M6,
-and must be done before the website's listing search.
+FR-51, the map file the website filters in the browser, and FR-47, finding a
+listing by its portal link. They can be built beside M6 and must be done before
+the website's map.
 
-- Filters, sort orders and counts need new columns and indexes in the server
-  tables (monthly cost, price per m2, station distance) and a cursor that works
-  with each order.
-- One result per property (FR-46) needs a rule for which advert stands for it.
-
-**Exit:** every listing filter and order in the website's design is served by the
-API, tested, and within NFR-02.
+**Exit:** a release holds both map files within their size limit, tested.
 
 ### What can slip
 

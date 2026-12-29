@@ -167,7 +167,7 @@ or, against the previous release:
 - the share of flagged listings rises by more than 2 points.
 
 These are starting values, in [config/release.toml](../config/release.toml).
-Aggregates with fewer than 30 properties are left blank.
+Aggregates with fewer than 10 properties are left blank.
 
 Removal requests are kept in `data/suppression.csv`, so a rebuilt database keeps
 them. Every release leaves those listings out.
