@@ -171,7 +171,7 @@ erDiagram
 | Unknown is `NULL`, never 0 | Portals send 0 for "not given". Parking and bedrooms keep a real 0 |
 | An amenity row means "reported". No row means unknown, not "no" | Portals only list what a publisher ticked |
 | Age is a range | Portals use different bands |
-| Portal wording and our result are both kept (`source_barrio` and `barrio_id`, `stratum_reported` and `stratum_official`) | Either can be checked or redone |
+| Portal wording and our result are both kept (`source_barrio` and `barrio_id`, `stratum_reported` and `stratum_official`) | Either can be checked or redone. The published `stratum` is the portal's, and the official block's only when the portal gives none |
 | Zones and place layers carry a version | The April data used a newer station layer than the one in the old fork |
 | `is_near` flags are not stored | They follow from `distance_m` and a threshold |
 

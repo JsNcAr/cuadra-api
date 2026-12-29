@@ -54,6 +54,7 @@ CREATE TABLE {schema}.listing (
     last_seen_at    timestamptz NOT NULL,
     is_active       boolean NOT NULL,
     quality_flags   text[] NOT NULL,
+    data_conflicts  text[] NOT NULL DEFAULT '{}',
     geom            geometry(Point, 4326)
         GENERATED ALWAYS AS (ST_SetSRID(ST_MakePoint(longitude, latitude), 4326)) STORED
 );

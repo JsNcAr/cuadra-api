@@ -7,24 +7,28 @@ sells many identical units. For the same reason two adverts on one portal are
 matched only when one reposts the other.
 """
 
+import tomllib
 import uuid
 from collections import defaultdict
 from collections.abc import Iterable
+from pathlib import Path
 from typing import Any
 
 import psycopg
 
-# Two used homes at most 60 m apart, with the same rooms and stratum, areas
-# within 1 m2 and asking prices within 3%.
+# Two used homes close together with the same area, rooms, stratum and barrio,
+# offered for the same operations, with every amount within the tolerance.
+# Missing on one advert and given on the other counts as different, except for
+# floor and parking, which portals often leave out.
 CANDIDATES = """
 SELECT a.id, b.id
   FROM core.listing a
   JOIN core.listing b
-    ON b.id > a.id AND ST_DWithin(a.geom_m, b.geom_m, 60)
-   AND abs(a.area_m2 - b.area_m2) <= 1
+    ON b.id > a.id AND ST_DWithin(a.geom_m, b.geom_m, %(max_distance_m)s)
+   AND a.area_m2 = b.area_m2
    AND a.bedrooms = b.bedrooms AND a.bathrooms = b.bathrooms
-   AND COALESCE(a.stratum_official, a.stratum_reported)
-     = COALESCE(b.stratum_official, b.stratum_reported)
+   AND a.stratum = b.stratum
+   AND a.barrio_id IS NOT DISTINCT FROM b.barrio_id
  WHERE a.dataset = 'live' AND b.dataset = 'live'
    AND a.property_type_id = b.property_type_id
    AND a.project_code IS NULL AND b.project_code IS NULL
@@ -32,28 +36,33 @@ SELECT a.id, b.id
    AND COALESCE(b.build_status, 'used') = 'used'
    AND COALESCE(upper(a.age_years), 99) > 1
    AND COALESCE(upper(b.age_years), 99) > 1
-   -- on one portal: the same prices, and the same floor or the same text
-   AND (a.source_id <> b.source_id OR (
-        (a.floor = b.floor OR EXISTS (
-            SELECT 1 FROM private.listing_detail x
-              JOIN private.listing_detail y ON y.description = x.description
-             WHERE x.listing_id = a.id AND y.listing_id = b.id))
-        AND NOT EXISTS (
-            SELECT 1 FROM core.listing_offer x JOIN core.listing_offer y
-              ON y.listing_id = b.id AND y.operation = x.operation
-             WHERE x.listing_id = a.id AND x.price_cop IS DISTINCT FROM y.price_cop)))
    AND (a.floor = b.floor OR a.floor IS NULL OR b.floor IS NULL)
    AND (a.parking_spaces = b.parking_spaces
         OR a.parking_spaces IS NULL OR b.parking_spaces IS NULL)
-   AND (abs(a.admin_fee_cop - b.admin_fee_cop) <= 0.05 * a.admin_fee_cop
-        OR a.admin_fee_cop IS NULL OR b.admin_fee_cop IS NULL)
-   -- at least one shared operation, and every shared one agrees on price
-   AND (SELECT bool_and(abs(x.price_cop - y.price_cop) <= 0.03 * x.price_cop)
-          FROM core.listing_offer x JOIN core.listing_offer y
-            ON y.listing_id = b.id AND y.operation = x.operation
-         WHERE x.listing_id = a.id)
+   AND (a.admin_fee_cop IS NOT DISTINCT FROM b.admin_fee_cop
+        OR abs(a.admin_fee_cop - b.admin_fee_cop) <= %(price_tolerance_cop)s)
+   -- the same operations, each at the same price
+   AND NOT EXISTS (
+       SELECT 1
+         FROM (SELECT * FROM core.listing_offer WHERE listing_id = a.id) x
+         FULL JOIN (SELECT * FROM core.listing_offer WHERE listing_id = b.id) y
+           USING (operation)
+        WHERE x.listing_id IS NULL OR y.listing_id IS NULL
+           OR (x.price_cop IS DISTINCT FROM y.price_cop
+               AND (abs(x.price_cop - y.price_cop) <= %(price_tolerance_cop)s)
+                   IS NOT TRUE))
+   -- on one portal: the same floor or the same text
+   AND (a.source_id <> b.source_id OR a.floor = b.floor OR EXISTS (
+        SELECT 1 FROM private.listing_detail x
+          JOIN private.listing_detail y ON y.description = x.description
+         WHERE x.listing_id = a.id AND y.listing_id = b.id))
  ORDER BY a.id, b.id
 """
+
+
+def load_rules(path: Path) -> dict[str, Any]:
+    with path.open("rb") as file:
+        return tomllib.load(file)
 
 
 def group(pairs: Iterable[tuple[int, int]]) -> list[list[int]]:
@@ -79,9 +88,9 @@ def group(pairs: Iterable[tuple[int, int]]) -> list[list[int]]:
     return sorted(unique.values())
 
 
-def match(cursor: psycopg.Cursor[Any]) -> int:
+def match(cursor: psycopg.Cursor[Any], rules: dict[str, Any]) -> int:
     """Replace every property. Returns how many group two or more listings."""
-    pairs = cursor.execute(CANDIDATES).fetchall()
+    pairs = cursor.execute(CANDIDATES, rules).fetchall()
     groups = group((a, b) for a, b in pairs)
     cursor.execute("UPDATE core.listing SET property_id = NULL")
     cursor.execute("DELETE FROM core.property")

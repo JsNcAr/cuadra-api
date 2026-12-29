@@ -40,8 +40,10 @@ from .collect.base import PortalSpider, crawl_settings
 from .db.load import load_all
 from .geo.layers import fetch, import_all, load_layers
 from .quality import labels
+from .quality.conflicts import load_rules as load_conflict_rules
 from .quality.enrich import enrich
 from .quality.flags import load_rules
+from .quality.matching import load_rules as load_matching_rules
 from .release import suppression
 from .release.build import Blocked, build, containing, redact
 
@@ -109,6 +111,15 @@ def upgrade(url: str) -> None:
     command.upgrade(config, "head")
 
 
+def _enrich(url: str) -> None:
+    enrich(
+        url,
+        load_rules(CONFIG_DIR / "outliers.toml"),
+        load_matching_rules(CONFIG_DIR / "matching.toml"),
+        load_conflict_rules(CONFIG_DIR / "conflicts.toml"),
+    )
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     load_dotenv(find_dotenv(usecwd=True))
     parser = argparse.ArgumentParser(prog="python -m cuadra.pipeline")
@@ -167,7 +178,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     if args.command == "enrich":
-        enrich(database_url(), load_rules(CONFIG_DIR / "outliers.toml"))
+        _enrich(database_url())
         return 0
     if args.command == "layers":
         layers = load_layers(CONFIG_DIR / "layers.toml")
@@ -187,7 +198,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 0
     if args.command == "release":
         url = database_url()
-        enrich(url, load_rules(CONFIG_DIR / "outliers.toml"))
+        _enrich(url)
         try:
             build(
                 url,

@@ -1,0 +1,10 @@
+# When an advert's data contradicts itself or an official layer, the field is
+# named in `data_conflicts` (docs/DATA_QUALITY.md). It informs; it excludes
+# nothing from the figures.
+
+# Levels between the portal's stratum and the block map's. Neighbouring levels
+# are often just a point on the wrong side of a street.
+stratum_gap = 2
+
+# Also compare the numbers the description states with the fields.
+check_description = true

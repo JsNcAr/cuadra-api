@@ -1273,6 +1273,14 @@
             },
             "type": "array",
             "title": "Quality Flags"
+          },
+          "data_conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Data Conflicts",
+            "description": "Fields our sources disagree about; check them in the advert"
           }
         },
         "type": "object",
@@ -1314,7 +1322,8 @@
           "first_seen_at",
           "last_seen_at",
           "is_active",
-          "quality_flags"
+          "quality_flags",
+          "data_conflicts"
         ],
         "title": "Listing",
         "description": "The columns of listings.parquet in the release files (FR-23)."
@@ -1677,6 +1686,14 @@
             "type": "array",
             "title": "Quality Flags"
           },
+          "data_conflicts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Data Conflicts",
+            "description": "Fields our sources disagree about; check them in the advert"
+          },
           "price_history": {
             "items": {
               "$ref": "#/components/schemas/Price"
@@ -1725,6 +1742,7 @@
           "last_seen_at",
           "is_active",
           "quality_flags",
+          "data_conflicts",
           "price_history"
         ],
         "title": "ListingDetail"

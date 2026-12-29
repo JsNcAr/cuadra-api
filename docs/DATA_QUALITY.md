@@ -34,12 +34,16 @@ Flag: `price_m2_outlier`.
    offers, use localidad and stratum, then the stratum across the city.
 3. Score with the modified z-score, `0.6745 × (value − median) / MAD`, where MAD
    is the median absolute deviation for that comparison level.
-4. Flag when the score is beyond ±3.5 (Iglewicz and Hoaglin).
+4. Flag when the score is beyond ±5. The textbook value is ±3.5 (Iglewicz and
+   Hoaglin); a first hand check (2026-12-29) found many believable adverts just
+   past it.
 
 The median and MAD are used because the errors being searched for would distort
 a mean and standard deviation.
 
 ## Result on April 2025
+
+Measured with the earlier threshold of 3.5.
 
 Run on the 19,088 offers inside the hard limits, with barrios from the catastral
 sector layer and official estrato.
@@ -60,17 +64,36 @@ These numbers were not checked against the original adverts, so the share of
 false positives is unknown. Label about 100 flagged and 100 unflagged listings
 before trusting the threshold.
 
+## Data conflicts
+
+`data_conflicts` names fields the sources disagree about. It informs the reader
+and leaves the advert in the figures, unlike a flag.
+
+| Field | Marked when |
+|---|---|
+| `stratum` | the portal's stratum and the block map's are 2 or more levels apart, or the description states another one |
+| `parking_spaces` | the description states another number |
+
+Reading descriptions is pattern matching, so some marks will be wrong. Only the
+field name is published. The settings are in
+[config/conflicts.toml](../config/conflicts.toml).
+
 ## Property matching (FR-14)
 
 Two listings are the same home when they are used homes within 60 m with the
-same rooms and stratum, areas within 1 m², asking prices within 3%, and floor,
-parking and admin fee agreeing where both are known. Every pair in a group must
-satisfy this. New, off-plan and under-one-year homes are never matched, because
-projects sell identical units. For the same reason two adverts on one portal are
-matched only if one reposts the other: same price, and the same floor or text.
-The rule is in `pipeline/quality/matching.py`.
+same area, rooms, stratum and barrio, offered for the same operations, and with
+each price and the admin fee within 2,500 COP. An amount given on one advert and
+missing on the other counts as a difference. Floor and parking must agree where
+both are known. Every pair in a group must satisfy this. New, off-plan and
+under-one-year homes are never matched, because projects sell identical units.
+For the same reason two adverts on one portal also need the same floor or text.
+The tolerance and distance are in
+[config/matching.toml](../config/matching.toml), and the rule is in
+`pipeline/quality/matching.py`.
 
-Precision is unmeasured until `matches.csv` is labelled; the target is 95%.
+A first hand check (2026-12-29) of the looser first rule found half of six
+judged groups wrong, mostly where a price or fee differed. This rule replaces
+it. Its precision is not measured yet; the target is 95%.
 
 ## Also worth checking
 

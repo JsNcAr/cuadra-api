@@ -12,7 +12,7 @@ from cuadra.pipeline.quality.labels import sample
 
 from . import portal_results as results
 from .test_load import crawl, load, query
-from .test_quality import RULES
+from .test_quality import CONFLICTS, MATCHING, RULES
 
 LAYERS = load_layers(Path(__file__).resolve().parent.parent / "config/layers.toml")
 
@@ -72,15 +72,25 @@ def test_zones_distances_and_properties(database: str, tmp_path: Path) -> None:
             import_layer(connection, chosen, read(chosen, content), date(2026, 1, 1))
             # Importing again replaces the layer.
             import_layer(connection, chosen, read(chosen, content), date(2026, 2, 1))
-    enrich(database, RULES)
-    enrich(database, RULES)
+    enrich(database, RULES, MATCHING, CONFLICTS)
+    enrich(database, RULES, MATCHING, CONFLICTS)
 
     assert query(
         database,
         "SELECT DISTINCT localidad, stratum, nearby->'transmilenio'->>'name',"
         " round((nearby->'transmilenio'->>'distance_m')::numeric, -1)"
         " FROM publish.listing",
-    ) == [("USAQUEN", 6, "Abierta", 1110)]
+    ) == [("USAQUEN", 5, "Abierta", 1110)]
+    # The advert says 5 and the block 6: the advert wins, both are kept.
+    assert query(
+        database,
+        "SELECT DISTINCT stratum, stratum_reported, stratum_official"
+        " FROM core.listing",
+    ) == [(5, 5, 6)]
+    # One level apart is not a conflict.
+    assert query(database, "SELECT DISTINCT data_conflicts FROM publish.listing") == [
+        ([],)
+    ]
     # M1 and M2 are on one portal with the same price and text: a repost.
     assert query(
         database,
@@ -94,3 +104,31 @@ def test_zones_distances_and_properties(database: str, tmp_path: Path) -> None:
         "matches.csv",
     ]
     assert sample(database, tmp_path / "labels") == []  # verdicts are kept
+
+
+def test_only_rounding_separates_two_adverts_of_one_home(
+    database: str, tmp_path: Path
+) -> None:
+    def advert(code: str, **changes: object) -> dict[str, object]:
+        fields = {"data": {"mvaloradministracion": "25000"}, **changes}
+        return results.metrocuadrado(code, mnrobanos="2", **fields)
+
+    crawl(
+        tmp_path,
+        [
+            advert("M1"),
+            advert("M2", data={"mvaloradministracion": "25600"}),
+            advert("M3", data={"mvaloradministracion": "28000"}),
+            advert("M4", mvalorventa=500_003_000),
+            advert("M5", data={}),
+            advert("M6", mtiponegocio="venta"),
+            advert("M7", marea=90.5),
+        ],
+    )
+    load(database, tmp_path)
+    enrich(database, RULES, MATCHING, CONFLICTS)
+    assert query(
+        database,
+        "SELECT external_id FROM publish.listing WHERE property_id IS NOT NULL"
+        " ORDER BY 1",
+    ) == [("M1",), ("M2",)]

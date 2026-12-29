@@ -134,7 +134,7 @@ def flag(cursor: psycopg.Cursor[Any], rules: dict[str, Any]) -> int:
     cursor.execute("""
         SELECT l.id, o.operation, o.price_cop, l.area_m2::float8, l.bedrooms,
                l.admin_fee_cop, l.barrio_id, l.localidad_id,
-               COALESCE(l.stratum_official, l.stratum_reported), o.is_active
+               l.stratum, o.is_active
           FROM core.listing l JOIN core.listing_offer o ON o.listing_id = l.id
          WHERE l.dataset = 'live'
          ORDER BY l.id, o.operation

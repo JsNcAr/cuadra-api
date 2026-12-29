@@ -117,6 +117,7 @@ PostgreSQL with PostGIS. Tables, diagrams and reasons are in
 | address as the portal gives it, when present | |
 | exact coordinates, localidad, barrio | |
 | distances | |
+| names of fields the sources disagree about | |
 | first seen, last seen, price history | |
 
 - Publishing uses an allow-list: a new column is private until added to it.

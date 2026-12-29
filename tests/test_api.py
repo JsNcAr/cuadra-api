@@ -27,6 +27,7 @@ from cuadra.pipeline.release.build import LISTING, build, redact
 from . import portal_results as results
 from .test_enrich import esri, layer
 from .test_load import crawl, load
+from .test_quality import CONFLICTS, MATCHING
 from .test_quality import RULES as TIERS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -71,7 +72,7 @@ def released(database: str, tmp_path: Path) -> Path:
             chosen = layer(code, format="esri", code_field=CODES[code][0])
             chosen = replace(chosen, name_field=CODES[code][1])
             import_layer(connection, chosen, read(chosen, content), date(2026, 1, 1))
-    enrich(database, TIERS)
+    enrich(database, TIERS, MATCHING, CONFLICTS)
     build(database, "bogota-2027-01", tmp_path, RULES)
     return tmp_path
 

@@ -1,0 +1,10 @@
+# When two listings are the same property (FR-14, docs/DATA_QUALITY.md).
+# Strict on purpose: a missed match is cheaper than a wrong one.
+
+# How far apart two amounts may be and still count as the same, in COP. Applies
+# to the sale price, the rent and the admin fee. It covers rounding, such as
+# 25,000 on one advert and 25,600 on another.
+price_tolerance_cop = 2_500
+
+# How far apart two adverts' points may be, in metres.
+max_distance_m = 60

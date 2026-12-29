@@ -77,6 +77,7 @@ LISTING = pa.schema(
         ("last_seen_at", _time),
         ("is_active", _bool),
         ("quality_flags", pa.list_(_text)),
+        ("data_conflicts", pa.list_(_text)),
     ]
 )
 HISTORY = pa.schema(
@@ -417,10 +418,12 @@ def redact(data_dir: Path, *, built_at: datetime | None = None) -> list[Path]:
         shutil.rmtree(partial, ignore_errors=True)
         shutil.copytree(path, partial)
         history = pq.read_table(path / "price_history.parquet").to_pylist()
-        for filename, rows, schema in (
-            ("listings.parquet", listings, LISTING),
-            ("price_history.parquet", history, HISTORY),
+        for filename, rows in (
+            ("listings.parquet", listings),
+            ("price_history.parquet", history),
         ):
+            # The columns the release was built with, which may be fewer by now.
+            schema = pq.read_schema(path / filename)
             kept = [row for row in rows if row["listing_id"] not in removed]
             _write_table(partial / filename, kept, schema)
         # The series rows of this build carry its new name.

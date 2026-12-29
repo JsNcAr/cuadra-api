@@ -55,6 +55,9 @@ class Listing(BaseModel):
     last_seen_at: datetime
     is_active: bool
     quality_flags: list[str]
+    data_conflicts: list[str] = Field(
+        description="Fields our sources disagree about; check them in the advert"
+    )
 
 
 class Price(BaseModel):
