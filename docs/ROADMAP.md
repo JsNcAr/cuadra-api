@@ -103,8 +103,8 @@ and every `Must` requirement passing.
 
 ### Website support
 
-FR-51, the map file the website filters in the browser, and FR-47, finding a
-listing by its portal link. They can be built beside M6 and must be done before
+FR-51 to FR-53, the files the website reads (map file, advert links and the
+current release), and FR-47, finding a listing by its portal link. They can be built beside M6 and must be done before
 the website's map.
 
 **Exit:** a release holds both map files within their size limit, tested.

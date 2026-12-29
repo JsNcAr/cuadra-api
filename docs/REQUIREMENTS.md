@@ -80,6 +80,8 @@ useful to other API users.
 | FR-49 | Filter by a map area (bounding box) | Could | Only points inside return |
 | FR-50 | List barrios and localidades with names and codes, without boundaries | Could | A search box can be filled from it |
 | FR-51 | Include in each release a compact map file for rent and one for sale: per advert its identifier, property group, coordinates, price, admin fee, area, rooms, parking, stratum, barrio and localidad, station distance, amenities, first seen, active, and whether it is flagged; with the names of the zones | Must | Every advert in the release appears once per operation it has; under 1.5 MB compressed |
+| FR-52 | Include in each release a file with each advert's identifier and portal link, for the website to load when needed | Must | Every advert in the map files has its link; suppressed adverts are absent |
+| FR-53 | Publish a small file naming the current release, readable without the API | Must | After a release it names that release |
 
 Publisher contacts and photos stay unpublished (FR-22): the website sends people
 to the portal's advert for both.
