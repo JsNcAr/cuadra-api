@@ -1,8 +1,8 @@
 # Files for the website
 
 What each release holds for `cuadra-web` (FR-51 to FR-53), written by
-`pipeline/release/webfiles.py`. Every JSON file has a `.gz` copy beside it, which
-Caddy sends to clients that accept it.
+`pipeline/release/webfiles.py`. Every JSON and GeoJSON file of the website has a
+`.gz` copy beside it, which Caddy sends to clients that accept it.
 
 ## `map_rent.json`, `map_sale.json`
 

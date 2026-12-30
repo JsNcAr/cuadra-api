@@ -217,6 +217,7 @@ def test_a_release_holds_public_data_only(database: str, tmp_path: Path) -> None
     assert [row["external_id"] for row in rows] == ["M1", "M2"]
     assert read_json(first / "map_sale.json")["rows"] == 2
     assert len(read_json(first / "links_sale_0.json")["url"]) == 2
+    read_json(first / "zones_barrios.geojson")  # the compressed copy matches
     written = json.dumps(rows, default=str)
     for path in first.iterdir():
         if path.suffix == ".gz":
@@ -235,6 +236,7 @@ def test_a_release_holds_public_data_only(database: str, tmp_path: Path) -> None
         build(database, "bogota-2027-01-r2", tmp_path, RULES)
     assert not (tmp_path / "releases/bogota-2027-01-r2").exists()
     second = build(database, "bogota-2027-01-r2", tmp_path, RULES, override="removal")
+    read_json(second / "zones_localidades.geojson")
     for name in ("listings", "price_history"):
         table = pq.read_table(second / f"{name}.parquet").to_pylist()
         assert {row["listing_id"] for row in table} == {rows[1]["listing_id"]}

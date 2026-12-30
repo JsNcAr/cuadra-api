@@ -23,12 +23,17 @@ MAX_AMENITIES = 53  # one bit each in a number JavaScript holds exactly
 EPOCH = date(1970, 1, 1).toordinal()
 
 
+def compress(path: Path) -> None:
+    """A gzip copy beside the file, which the web server sends as it is."""
+    # mtime=0: the same content gives the same bytes, and the same checksum.
+    data = gzip.compress(path.read_bytes(), mtime=0)
+    path.with_name(f"{path.name}.gz").write_bytes(data)
+
+
 def _write(path: Path, content: dict[str, Any]) -> None:
-    """The file and its gzip copy, which the web server sends as it is."""
     data = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode()
     path.write_bytes(data)
-    # mtime=0: the same content gives the same bytes, and the same checksum.
-    path.with_name(f"{path.name}.gz").write_bytes(gzip.compress(data, mtime=0))
+    compress(path)
 
 
 def _steps(values: Sequence[int | None]) -> list[int | None]:

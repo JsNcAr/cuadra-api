@@ -358,6 +358,7 @@ def build(
             market,
             name,
         )
+        webfiles.compress(partial / f"zones_{filename}.geojson")
     webfiles.write(
         partial, name, snapshot.listings, snapshot.operations, snapshot.zones
     )
@@ -442,6 +443,7 @@ def redact(data_dir: Path, *, built_at: datetime | None = None) -> list[Path]:
             (partial / filename).write_text(
                 json.dumps(zones, ensure_ascii=False), encoding="utf-8"
             )
+            webfiles.compress(partial / filename)
         webfiles.redact(partial, name, removed)
         metadata = json.loads((path / "metadata.json").read_text(encoding="utf-8"))
         metadata.update(
