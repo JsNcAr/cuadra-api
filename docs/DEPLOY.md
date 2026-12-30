@@ -59,7 +59,9 @@ sudo systemctl enable --now cuadra-api
 ```
 
 Import `deploy/build/Caddyfile` from your Caddy configuration, validate it and
-reload Caddy.
+reload Caddy. If the website is served on the same host name, import
+[its site file](https://github.com/JsNcAr/cuadra-web/blob/main/docs/DEPLOY.md)
+instead: it serves the API and the release files too.
 
 ## Publish a release
 
