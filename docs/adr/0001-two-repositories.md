@@ -16,3 +16,6 @@ API contract and the release files.
 
 Each repository has a simpler toolchain and its own deploy. A change to the
 contract takes two commits, so the API must stay backward compatible within `v1`.
+
+Note, 2026-12-30: the website's types are written by hand for now, because the
+generator does not yet work with TypeScript 6.

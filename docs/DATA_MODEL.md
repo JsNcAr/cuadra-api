@@ -1,10 +1,10 @@
 # Data model
 
-Status: proposed, 2026-12-27.
+Status: built, 2026-12-30.
 
 The home database is defined by the Alembic migrations in
 [migrations/](../migrations/versions/0001_initial.sql), which are the source of
-truth. The server database is still a design, in
+truth. The server database is created at each import from
 [schema.sql](../src/cuadra/api/schema.sql). This page explains both.
 
 ## Two databases

@@ -1,6 +1,13 @@
 # Roadmap: pipeline and API
 
-Status: draft, 2026-12-27.
+Status, 2026-12-30:
+
+| Milestone | State |
+|---|---|
+| M0 Skeleton, M1 Collect, M2 Store, M3 Enrich, M4 Release, M5 API | Built and tested |
+| Website support | Built |
+| First deployment, backups | Pending |
+| M6 Unattended | Not started; crawls are run by hand |
 
 ## Ordering rule
 

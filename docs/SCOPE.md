@@ -1,6 +1,6 @@
 # Scope
 
-Status: draft, 2026-12-27.
+Status: accepted, 2026-12-27; updated 2026-12-29.
 
 ## Problem
 

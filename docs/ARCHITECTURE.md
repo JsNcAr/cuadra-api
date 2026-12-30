@@ -1,107 +1,88 @@
-# Cuadra: architecture
+# Architecture: pipeline and API
 
-Status: proposal, 2026-12-27. Nothing described here is built yet.
+Status: built, 2026-12-30. Decisions and their reasons are in [adr/](adr/); the
+website is described in
+[cuadra-web](https://github.com/JsNcAr/cuadra-web/blob/main/docs/ARCHITECTURE.md).
 
 ## Goals
 
-- Collect Bogota apartment listings for sale and rent, and keep their history.
-- Publish **listing-level data** and aggregates through a free API, bulk files and a website.
-- A broken scraper must never take the public site down or publish bad data.
+- Collect Bogotá apartment listings for sale and rent, and keep their history.
+- Publish **listing-level data** and aggregates through a free API, bulk files
+  and a website.
+- A broken crawler must never take the public site down or publish bad data.
 
 Not goals: user accounts, other cities, real-time data, a job cluster.
 
 ## Shape
 
-```
-HOME MACHINE (private)                          SERVER (public, Caddy)
-
-portals
-  |  crawl
-raw archive (.jsonl.gz)
-  |  parse + validate
-PostgreSQL + PostGIS (full data)
-  |  build + quality checks
-release (public columns only) --- upload --->  import --> PostgreSQL (public data) --> API /api/v1
-                                           \-> static files --> website, bulk downloads
+```mermaid
+flowchart TB
+    subgraph home[Home machine, private]
+        portals[Fincaraiz, Metrocuadrado] -- crawl --> raw[(Raw archive)]
+        raw -- parse, validate --> db[(PostgreSQL + PostGIS)]
+        db -- enrich, check, build --> release[Release: public columns only]
+    end
+    subgraph server[Server, public, behind Caddy]
+        sdb[(PostgreSQL, one release)] --> api[FastAPI /api/v1]
+        files[Release files]
+    end
+    release -- copy --> files
+    files -- import --> sdb
 ```
 
 The only thing that crosses to the server is a release. Private data (raw pages
-and publisher or agent details) never leaves home, so a compromised server or a
-bug in the API cannot expose it.
+and publisher details) never leaves home, so a compromised server or a bug in the
+API cannot expose it.
 
-## Repositories
-
-Two repositories (see [ADR 0001](adr/0001-two-repositories.md)).
+## Code
 
 ```
-cuadra-api/
-  pyproject.toml          one Python project, dependency groups: pipeline, api
-  src/cuadra/
-    core/                 record schemas, database models, config, logging
-    pipeline/             spiders, parsers, cleaning, matching, geo, release build
-    api/                  FastAPI app (from basic_api), release import
-  migrations/             Alembic, one history
-  openapi.json            generated, committed; the contract with cuadra-web
-  tests/                  fixtures of saved portal responses
-  deploy/                 Caddy snippet for /api, systemd units, deploy script
-  docs/
-
-cuadra-web/               React app (from Bastardpedia), with its own deploy
+src/cuadra/
+  core/       record schema, catalog, limits, release names, address cleaning
+  pipeline/   collect, parse, db, geo, quality, release, command line
+  api/        FastAPI app, queries, models, rate limit, release import
+config/       rules that can be changed without code
+migrations/   Alembic, the home database
+deploy/       Caddy and systemd templates
+openapi.json  the contract, checked in CI
+tests/        with a fake portal and invented results
 ```
 
-Rules:
-
-- `api` and `pipeline` both import `core`. They never import each other.
-- The server installs the `api` group only, so it never has Scrapy.
-- `cuadra-api` CI fails if `openapi.json` is out of date. `cuadra-web` generates
-  its types from that file.
+- `api` and `pipeline` both import `core` and never each other
+  (`tests/test_boundaries.py`).
+- The server installs the `api` group only, so it never has the crawler; CI
+  checks it.
 
 ## Pipeline
 
-### Collection
+```mermaid
+sequenceDiagram
+    participant P as Portal
+    participant C as Crawler
+    participant A as Raw archive
+    participant D as Home database
+    participant R as Release
+    C->>P: search pages, 1 request a second
+    P-->>C: results
+    C->>A: save before parsing
+    A->>D: load: parse, validate, quarantine
+    D->>D: enrich: zones, distances, flags, matching
+    D->>R: build, if the quality gate passes
+```
 
-- Scrapy with plain HTTP requests. Add a browser only for a site that needs one.
-- Sources, in order: Fincaraiz, Metrocuadrado, Ciencuadras. Habi later.
-- Weekly full crawl, one lock per source. Started by hand until the systemd
-  timers are added at the end of v0.1.
-- Every response is written to the raw archive before parsing, so a parser fix
-  can reprocess old weeks.
-- Before adding a source, read its terms of use and robots.txt and record the
-  result in [DATA_SOURCES.md](DATA_SOURCES.md).
+| Step | What matters |
+|---|---|
+| Collect | Scrapy with plain requests. A parser fix can reprocess old weeks from the archive. Terms and robots.txt are recorded in [DATA_SOURCES.md](DATA_SOURCES.md) |
+| Validate | One record schema; impossible values are quarantined with the reason |
+| History | A price observation per listing and crawl. Inactive after missing from 2 complete crawls in a row; partial or failed crawls mark nothing |
+| Enrich | Spatial joins in PostGIS: localidad, barrio, block stratum, distance to TransMilenio, parks, malls |
+| Quality | Flags, contradictions and property matching ([DATA_QUALITY.md](DATA_QUALITY.md)) |
 
-### Validation
+"First seen" and "last seen" are by this project, so time on the market is a
+lower bound for listings that already existed at the first crawl.
 
-- A Pydantic model per source maps to one `ListingRecord` in `core`.
-- A record that fails goes to a quarantine table with the reason.
-- Ranges and quality rules live in `config/` (see
-  [DATA_QUALITY.md](DATA_QUALITY.md)).
-
-### History
-
-- Each crawl records what it saw. A price observation is stored per listing and crawl.
-- A listing is **inactive** after it is missing from 2 successful full crawls in
-  a row. Partial or failed crawls never mark anything inactive.
-- "Days on market" means days between first and last seen **by this project**.
-  It is a lower bound for listings that already existed at the first crawl.
-
-### Property matching
-
-One home is often listed several times and on several portals. Match on
-operation type, location (within a small distance), area, rooms, bathrooms and
-price. Keep the listings and group them under a `property`. Aggregates count
-properties, not listings. Check the rule against a hand-labelled sample before
-trusting it.
-
-### Enrichment
-
-Spatial joins in PostGIS: localidad, barrio, estrato of the block, distance to
-TransMilenio, Metro line 1, parks and malls. Each layer records its source,
-licence and download date.
-
-## Database (home)
-
-PostgreSQL with PostGIS. Tables, diagrams and reasons are in
-[DATA_MODEL.md](DATA_MODEL.md). Prices are integers in COP. Timestamps are UTC.
+The home database's tables are in [DATA_MODEL.md](DATA_MODEL.md). Prices are
+integers in COP; timestamps are UTC.
 
 ## Public data
 
@@ -174,68 +155,33 @@ Aggregates with fewer than 10 properties are left blank.
 Removal requests are kept in `data/suppression.csv`, so a rebuilt database keeps
 them. Every release leaves those listings out.
 
-### Price map
-
-Color barrio polygons by median price per m2, with sale and rent as separate
-layers. A point heat map would show where listings are concentrated, not where
-prices are high. Barrios without enough data are grey. A finer hexagon grid can
-come later. Credit IDECA for the boundaries.
-
 ## API
 
-Built from `basic_api`.
+FastAPI over PostgreSQL, with no ORM. The import creates a new schema from
+[schema.sql](../src/cuadra/api/schema.sql), fills it and swaps it in one
+transaction, so readers never see half a release and the server needs no
+migrations.
 
-**Keep:** settings, request ID, health check, body limit, tests, CI.
-**Drop:** users, JWT, the client API key, the example route.
-**Change:** no ORM, and no migrations on the server, since each import creates
-the tables ([schema.sql](../src/cuadra/api/schema.sql)); run uvicorn with `--proxy-headers`
-and `--forwarded-allow-ips` set to Caddy's address, so rate limits see real clients.
-
-Read-only, no key, rate limited per IP (start at 60 requests a minute).
-
-| Endpoint | Returns |
-|---|---|
-| `GET /api/v1/listings` | listings, filtered by operation, zone, price, area, rooms, stratum, active |
-| `GET /api/v1/listings/{id}` | one listing with its price history, address, portal URL and exact point |
-| `GET /api/v1/zones` | zones as GeoJSON with their figures |
-| `GET /api/v1/market` | aggregates by zone, operation and stratum |
-| `GET /api/v1/market/series` | the same over time |
-| `GET /api/v1/releases` | releases and file links |
-
+- Read-only, no key, rate limited per client IP; uvicorn trusts the forwarded
+  address from the local proxy only.
 - Keyset pagination with a capped page size.
 - `ETag` and `Cache-Control`; data only changes on import.
-- Every response names the release it came from.
-- Point heavy users to the bulk files, which Caddy serves directly.
 
-The server imports a release into new tables and swaps them in one transaction,
-so readers never see half a release.
+Endpoints and behaviour: [API.md](API.md).
 
-## Website
+## Price map
 
-Reuse from Bastardpedia: design token build, data source adapter, filters in the
-URL, precompressed build, Caddy config, deploy script.
+Areas are coloured by median price, not by a point heat map, which would show
+where adverts are concentrated rather than where prices are high. Areas without
+enough homes are shown as such. Barrios are the catastral sectors, from IDECA.
 
-| Route | Content |
+## Not done yet
+
+| What | Note |
 |---|---|
-| `/` | headline figures and trends |
-| `/map` | price per m2 by barrio |
-| `/barrios/:slug` | prices, rent, yield, history, listings |
-| `/listings` | searchable table, served by the API |
-| `/compare` | two to four zones side by side |
-| `/downloads` | releases |
-| `/methodology` | sources, rules, limits, licence, removal requests |
-
-Aggregate pages read static JSON from the release, so they work if the API is
-down. Only listing search needs the API. Use MapLibre with self-hosted tiles and
-check that its worker setup fits the strict CSP. Serve the API under the same
-host, so `connect-src 'self'` still holds.
-
-## Operations
-
-- Back up the home database and raw archive off that machine. History cannot be
-  crawled again.
-- Alert on a failed crawl, a blocked release and a failed health check.
-- The two repositories deploy separately; publishing data needs no deploy.
+| Scheduled crawls and failure notices | Started by hand for now (FR-03, NFR-07) |
+| Backup of the home database and raw archive off the machine | History cannot be crawled again (NFR-06) |
+| First deployment | Templates are ready ([DEPLOY.md](DEPLOY.md)) |
 
 ## Licences
 
@@ -246,13 +192,4 @@ host, so `connect-src 'self'` still holds.
   and so does the API documentation.
 - If releases include the original project's datasets, attribute Builker (same
   licence). Copying original code carries those terms.
-- Map and layer sources: keep each attribution on `/methodology`.
-
-## Build order
-
-See [ROADMAP.md](ROADMAP.md).
-
-## Open decisions
-
-- Publish the old snapshot's listings, or use them for aggregates only?
-- Project name and host.
+- Map and layer sources: each attribution is on the website's data page.

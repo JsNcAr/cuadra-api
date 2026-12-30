@@ -1,125 +1,108 @@
+<div align="center">
+
 # Cuadra API
 
-Bogota apartment prices, listing by listing: the data pipeline and the public API
-behind Cuadra. The website lives in
-[cuadra-web](https://github.com/JsNcAr/cuadra-web).
+**Bogotá apartment prices, listing by listing.**
+The data pipeline and the free public API behind [Cuadra](https://github.com/JsNcAr/cuadra-web).
 
-**Status:** collecting and storing (milestone M2 of the [roadmap](docs/ROADMAP.md)). Nothing
-is published yet.
+[![CI](https://github.com/JsNcAr/cuadra-api/actions/workflows/ci.yml/badge.svg)](https://github.com/JsNcAr/cuadra-api/actions/workflows/ci.yml)
+![Python](https://img.shields.io/badge/python-3.15-3776ab)
+![PostGIS](https://img.shields.io/badge/PostgreSQL-PostGIS-336791)
+[![Code: MIT](https://img.shields.io/badge/code-MIT-blue)](LICENSE)
+[![Data: CC BY-NC-SA 4.0](https://img.shields.io/badge/data-CC%20BY--NC--SA%204.0-lightgrey)](LICENSE-DATA)
 
-## Development
+![The Cuadra website: Bogotá coloured by typical monthly rent](https://raw.githubusercontent.com/JsNcAr/cuadra-web/main/docs/images/map.jpg)
 
-Python 3.15 and [uv](https://docs.astral.sh/uv/).
+</div>
+
+Cuadra collects the apartments for sale and rent that portals advertise in
+Bogotá, keeps their price history, places each one in its barrio and publishes
+everything: as files, as an API and as a
+[map](https://github.com/JsNcAr/cuadra-web).
+
+**Status:** feature complete for the first version; not yet deployed, and
+crawls are still started by hand. See the [roadmap](docs/ROADMAP.md).
+
+## What is in the data
+
+- About 66,800 adverts from Finca Raíz and Metrocuadrado (December 2026).
+- Price, admin fee, area, rooms, stratum, address when published, coordinates,
+  portal link and price history.
+- Localidad, barrio and official stratum; distance to TransMilenio, parks and
+  malls.
+- Adverts of the same home grouped, unusual prices flagged and contradictions
+  named.
+- Price figures (median and quartiles) by city, localidad and barrio, by stratum.
+
+Never published: names, phones, emails, descriptions, photos, property registry
+or apartment numbers.
+
+The figures are asking prices from adverts. Accuracy is only partly checked
+([data quality](docs/DATA_QUALITY.md)).
+
+## How it works
+
+```mermaid
+flowchart LR
+    portals[Portals] -- crawl --> raw[(Raw archive)]
+    raw -- parse, validate --> home[(Home database<br/>PostGIS)]
+    layers[Open map layers] --> home
+    home -- enrich, quality gate --> release[Release files]
+    release -- import --> server[(Server database)]
+    server --> api[API /api/v1]
+    release --> downloads[Downloads]
+    release --> web[Website]
+```
+
+Only a release, which holds public columns, leaves the home machine.
+
+## Using the API
+
+Read-only, no key, 60 requests a minute. The examples use a local server.
 
 ```sh
+# Two-bedroom rentals in Chapinero up to $3,000,000
+curl "http://127.0.0.1:8000/api/v1/listings?operation=rent&localidad=02&bedrooms=2&max_price=3000000"
+
+# Typical rent per m² by stratum in that localidad
+curl "http://127.0.0.1:8000/api/v1/market?level=localidad&code=02&operation=rent"
+```
+
+All endpoints and parameters: [docs/API.md](docs/API.md). For bulk use, take the
+release files instead.
+
+## Quick start
+
+You need Python 3.15, [uv](https://docs.astral.sh/uv/) and Docker.
+
+```sh
+git clone https://github.com/JsNcAr/cuadra-api && cd cuadra-api
 uv sync
+cp .env.example .env      # set CUADRA_DB_PASSWORD and the two database URLs
+docker compose up -d --wait
 uv run pytest
 ```
 
-Lint and type commands are in [AGENTS.md](AGENTS.md).
+Then build data and serve it, step by step, in [docs/PIPELINE.md](docs/PIPELINE.md).
+To run it on a server: [docs/DEPLOY.md](docs/DEPLOY.md).
 
-## Collecting
+## Documentation
 
-Run from the repository root, once a week per source. Metrocuadrado needs
-`METROCUADRADO_API_KEY` in `.env` (see `.env.example`).
+Start at the [documentation index](docs/README.md).
 
-```sh
-uv run python -m cuadra.pipeline crawl fincaraiz
-uv run python -m cuadra.pipeline crawl metrocuadrado
-```
+## Removal requests
 
-Every response is saved under `data/raw/<source>/<run>/` before it is parsed,
-with a `run.json` record. The run is `complete` when it saw at least 98% of the
-portal's own total with no failed request. The exit code is 0 for complete, 1
-for partial and 2 for failed. Saved responses hold contact details, so `data/`
-is never committed.
+Anyone may ask for a listing to be removed: the owner, the publisher or the
+portal. Write to the address on the website's data page or in the API's
+documentation. See [docs/REMOVAL.md](docs/REMOVAL.md).
 
-`--max-pages 3` makes a short trial run, and `recount <run directory>` parses a
-stored run again without the network.
-
-## Documents
-
-| Document | Contents |
-|---|---|
-| [Scope](docs/SCOPE.md) | The problem, the first release and what is left out |
-| [Requirements](docs/REQUIREMENTS.md) | Numbered functional and non-functional requirements |
-| [Architecture](docs/ARCHITECTURE.md) | Draft design of the pipeline, database, releases and API |
-| [Decisions](docs/adr/) | Architecture decision records |
-| [Data sources](docs/DATA_SOURCES.md) | What each portal exposes, and its rules |
-| [Data model](docs/DATA_MODEL.md) | Tables, diagrams, PostGIS and performance |
-| [Data quality](docs/DATA_QUALITY.md) | Hard limits and outlier analysis |
-| [Map layers](docs/MAP_LAYERS.md) | Where zones and places come from |
-| [Roadmap](docs/ROADMAP.md) | Milestones, their order and exit checks |
-
-## Database
-
-PostgreSQL with PostGIS, in Docker, reachable from this machine only. Set
-`CUADRA_DB_PASSWORD` and `DATABASE_URL` in `.env` first.
-
-```sh
-docker compose up -d --wait
-uv run python -m cuadra.pipeline upgrade   # create or update the tables
-uv run python -m cuadra.pipeline load      # load every run not yet loaded
-```
-
-`load` can be repeated. To rebuild from the raw archive, remove the volume with
-`docker compose down -v` and run the three commands again: the listings and
-their public IDs come out the same.
-
-Values outside `config/quarantine.toml` are not loaded and are listed, with the
-reason, in `private.quarantine`. Amenity wordings are in `config/catalog.toml`.
-
-## Enrich
-
-```sh
-uv run python -m cuadra.pipeline layers fetch   # download the map layers
-uv run python -m cuadra.pipeline layers load    # import them
-uv run python -m cuadra.pipeline enrich         # zones, distances, flags, matches
-```
-
-Run `enrich` after each `load`; it recomputes everything. Layers change rarely:
-fetch them again when you want newer ones.
-
-To check the flags and matches by hand, `labels sample` writes CSV files to
-`data/labels/`. Put `y` or `n` in the `verdict` column and run `labels score`.
-
-## Release
-
-```sh
-uv run python -m cuadra.pipeline release bogota-2027-01
-```
-
-This runs `enrich` and writes `data/releases/bogota-2027-01/`. A release is never
-rebuilt; a correction is `bogota-2027-01-r2`. If the quality gate blocks it,
-read the reasons, then add `--override "why"` if they are expected.
-
-For a removal request, run `suppress <source> <external_id>`. It names the
-releases that hold the listing and need a `-r2` build.
-
-## API
-
-The server database holds one release and nothing else. Set
-`CUADRA_API_DATABASE_URL` in `.env`, then:
-
-```sh
-docker compose exec db createdb -U cuadra cuadra_api   # once
-set -a; . ./.env; set +a
-uv run python -m cuadra.api import data/releases
-uv run uvicorn --factory cuadra.api.main:create_app
-```
-
-The documentation is at `http://127.0.0.1:8000/api/v1/docs`, and the contract in
-[openapi.json](openapi.json). After changing a route or a model, run
-`uv run python -m cuadra.api openapi > openapi.json`.
-
-`import` serves the newest release in the directory and **deletes older builds of
-the same month**, so point it at the server's copy of the releases.
-
-Deploying on your own server: [docs/DEPLOY.md](docs/DEPLOY.md). Removal requests:
-[docs/REMOVAL.md](docs/REMOVAL.md).
-
-## Licence
+## Licence and credits
 
 - Code: [MIT](LICENSE).
-- Data: [CC BY-NC-SA 4.0](LICENSE-DATA). Free to use and share with
-  attribution, not for commercial use, and adaptations keep the same licence.
+- Data: [CC BY-NC-SA 4.0](LICENSE-DATA). Free to use and share with attribution
+  to "Cuadra, https://github.com/JsNcAr/cuadra-api", not for commercial use, and
+  adaptations keep the same licence.
+- Boundaries, stratum, stations and parks: Bogotá open data, CC BY 4.0. Malls:
+  the [Builker](https://github.com/builker-col) list, Apache 2.0.
+- The idea grew from
+  [Builker's bogota-apartments](https://github.com/builker-col/bogota-apartments).

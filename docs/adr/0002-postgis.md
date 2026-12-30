@@ -1,6 +1,6 @@
 # 0002. PostgreSQL with PostGIS
 
-Date: 2026-12-27. Status: proposed.
+Date: 2026-12-27. Status: accepted.
 
 ## Context
 

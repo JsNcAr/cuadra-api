@@ -152,5 +152,5 @@ A detail page (`/inmueble/...`) had `propertyId`, `salePrice`, `rentPrice`,
 
 1. Metrocuadrado's key was not issued to this project and can change without
    notice. Using it carries more risk than reading public pages.
-2. Some Fincaraiz listings set `showAddress` to false and still carry an address.
-   Recommended: do not publish the address for those.
+2. Settled: when Fincaraiz sets `showAddress` to false, the address is loaded
+   but not published.

@@ -1,6 +1,7 @@
 # Requirements: pipeline and API
 
-Status: draft, 2026-12-27. Numbers marked (p) are proposals to confirm.
+Status: accepted, 2026-12-27; updated since. Numbers marked (p) are proposals
+still to confirm. Progress is in [ROADMAP.md](ROADMAP.md).
 
 Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 `Could` is later. Identifiers are never reused.
@@ -61,7 +62,8 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 
 ## API for the website
 
-Added 2026-12-29 from the website's needs. Not built. The website filters in the
+Added 2026-12-29 from the website's needs. FR-47 and FR-51 to FR-53 are built.
+The website filters in the
 browser over FR-51, so most query features below dropped to `Could`: they remain
 useful to other API users.
 
