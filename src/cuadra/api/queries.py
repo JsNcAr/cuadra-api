@@ -1,6 +1,7 @@
 """Reading the `api` schema. Every value goes in as a parameter."""
 
 from typing import Any, LiteralString
+from urllib.parse import urlsplit
 from uuid import UUID
 
 import psycopg
@@ -18,6 +19,8 @@ FILTERS: dict[str, LiteralString] = {
     "bathrooms": "bathrooms = %(bathrooms)s",
     "stratum": "stratum = %(stratum)s",
     "active": "is_active = %(active)s",
+    "source": "source = %(source)s",
+    "external_id": "external_id = %(external_id)s",
     "cursor": "listing_id > %(cursor)s",
 }
 PRICE: dict[str, tuple[LiteralString, LiteralString, LiteralString]] = {
@@ -32,6 +35,28 @@ PRICE: dict[str, tuple[LiteralString, LiteralString, LiteralString]] = {
         "rent_price_cop <= %(max_price)s",
     ),
 }
+
+
+# Host of a portal's links -> source.
+PORTALS = {"fincaraiz.com.co": "fincaraiz", "metrocuadrado.com": "metrocuadrado"}
+
+
+def portal_code(text: str) -> tuple[str | None, str]:
+    """
+    The source and portal code a pasted link names (FR-47). A portal's links end
+    in its code, so the words before it may differ. A bare code names no source;
+    another site's link names a source that holds nothing.
+    """
+    text = text.strip()
+    if "/" not in text:
+        return None, text.upper()
+    try:
+        parts = urlsplit(text if "://" in text else f"//{text}")
+    except ValueError:
+        return "", ""
+    host = (parts.hostname or "").removeprefix("www.")
+    code = parts.path.rstrip("/").rsplit("/", 1)[-1]
+    return PORTALS.get(host, host), code.upper()
 
 
 def _listing(row: Row) -> Row:

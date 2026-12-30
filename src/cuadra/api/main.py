@@ -113,6 +113,10 @@ def list_listings(
     bathrooms: Annotated[int | None, Query(ge=0, le=50)] = None,
     stratum: Annotated[int | None, Query(ge=1, le=6)] = None,
     active: bool | None = None,
+    link: Annotated[
+        str | None,
+        Query(max_length=500, description="A portal's link to an advert, or its code"),
+    ] = None,
     cursor: UUID | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
 ) -> Any:
@@ -133,6 +137,8 @@ def list_listings(
         "active": active,
         "cursor": cursor,
     }
+    if link is not None:
+        filters["source"], filters["external_id"] = queries.portal_code(link)
     rows = queries.listings(cursor_, filters, limit + 1)
     following = rows[limit - 1]["listing_id"] if len(rows) > limit else None
     return {"release": release, "data": rows[:limit], "next_cursor": following}

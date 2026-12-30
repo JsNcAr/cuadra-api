@@ -217,6 +217,25 @@
             }
           },
           {
+            "name": "link",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "A portal's link to an advert, or its code",
+              "title": "Link"
+            },
+            "description": "A portal's link to an advert, or its code"
+          },
+          {
             "name": "cursor",
             "in": "query",
             "required": false,

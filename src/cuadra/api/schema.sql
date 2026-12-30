@@ -63,6 +63,7 @@ CREATE INDEX listing_barrio_ix    ON {schema}.listing (barrio_code, listing_id);
 CREATE INDEX listing_localidad_ix ON {schema}.listing (localidad_code, listing_id);
 CREATE INDEX listing_sale_ix      ON {schema}.listing (sale_price_cop) WHERE sale_price_cop IS NOT NULL;
 CREATE INDEX listing_rent_ix      ON {schema}.listing (rent_price_cop) WHERE rent_price_cop IS NOT NULL;
+CREATE INDEX listing_external_ix  ON {schema}.listing (external_id);
 CREATE INDEX listing_geom_gix     ON {schema}.listing USING gist (geom);
 
 CREATE TABLE {schema}.price_history (

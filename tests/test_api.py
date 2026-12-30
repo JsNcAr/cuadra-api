@@ -120,6 +120,29 @@ def test_listing_filters(
     assert ids(data(client, "/listings", **params)) == expected
 
 
+@pytest.mark.parametrize(
+    "link,expected",
+    [
+        ("{url}", ["M2"]),
+        ("  {url}/?utm_source=share#photos ", ["M2"]),
+        ("metrocuadrado.com/inmueble/another-title/m2", ["M2"]),
+        ("M2", ["M2"]),
+        ("https://www.fincaraiz.com.co/apartamento/M2", []),
+        ("https://example.org/inmueble/M2", []),
+        ("https://www.metrocuadrado.com/", []),
+        ("http://[", []),
+        ("", []),
+    ],
+)
+def test_a_pasted_link_finds_its_listing(
+    client: TestClient, link: str, expected: list[str]
+) -> None:
+    (url,) = [
+        row["url"] for row in data(client, "/listings") if row["external_id"] == "M2"
+    ]
+    assert ids(data(client, "/listings", link=link.format(url=url))) == expected
+
+
 def test_paging_visits_each_listing_once(client: TestClient) -> None:
     seen: list[dict[str, Any]] = []
     cursor = None
