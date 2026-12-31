@@ -150,7 +150,7 @@ or, against the previous release:
 - the share of flagged listings rises by more than 2 points.
 
 These are starting values, in [config/release.toml](../config/release.toml).
-Aggregates with fewer than 10 properties are left blank.
+Aggregates with fewer than 5 properties are left blank.
 
 Removal requests are kept in `data/suppression.csv`, so a rebuilt database keeps
 them. Every release leaves those listings out.
@@ -181,7 +181,6 @@ enough homes are shown as such. Barrios are the catastral sectors, from IDECA.
 |---|---|
 | Scheduled crawls and failure notices | Started by hand for now (FR-03, NFR-07) |
 | Backup of the home database and raw archive off the machine | History cannot be crawled again (NFR-06) |
-| First deployment | Templates are ready ([DEPLOY.md](DEPLOY.md)) |
 
 ## Licences
 

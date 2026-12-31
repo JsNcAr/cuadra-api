@@ -6,7 +6,8 @@ Status, 2026-12-30:
 |---|---|
 | M0 Skeleton, M1 Collect, M2 Store, M3 Enrich, M4 Release, M5 API | Built and tested |
 | Website support | Built |
-| First deployment, backups | Pending |
+| First deployment | Done |
+| Backups | Pending |
 | M6 Unattended | Not started; crawls are run by hand |
 
 ## Ordering rule

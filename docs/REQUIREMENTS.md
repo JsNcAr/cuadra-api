@@ -41,7 +41,7 @@ Priority: `Must` is needed for v0.1, `Should` is wanted for v0.1 but can slip,
 | FR-23 | Bulk listing files carry the same fields and values as the API, including address, portal URL and exact coordinates | Must | A listing is identical in the file and in the API response |
 | FR-24 | Block a release that fails the quality thresholds until a person overrides it | Must | A fixture with 30% fewer listings is blocked |
 | FR-25 | Exclude suppressed listings from the API and every release, and replace published files that contain them with a `-rN` release | Must | A suppressed ID is in no file the server serves |
-| FR-26 | Leave aggregates with fewer than 10 properties blank (fewer than 10 listings until FR-14 exists) | Should | A small zone has null figures and a status |
+| FR-26 | Leave aggregates with fewer than 5 properties blank (fewer than 5 listings until FR-14 exists) | Should | A small zone has null figures and a status |
 | FR-27 | Publish the April 2025 listings as a historical category, apart from collected data: its own file, a filter in the API, excluded by default and from current aggregates and series | Could | Default results and aggregates are unchanged after the import |
 | FR-28 | Include in each release GeoJSON of barrios and localidades with median price per m2, listing count and status, for sale and for rent | Must | The file draws a price map without joining other files |
 | FR-29 | Include in each release the listings as GeoJSON points | Could | Point count equals listings with coordinates |
@@ -127,6 +127,7 @@ to the portal's advert for both.
 | 2026-12-29 | The website filters in the browser over a release map file (FR-51), not through the API |
 | 2026-12-29 | Hosting: the maintainer's home server first, and anyone's through settings (NFR-11) |
 | 2026-12-29 | FR-26 leaves figures blank below 10 properties instead of 30; the website marks 10 to 29 as approximate |
+| 2026-12-30 | FR-26 lowered to 5 properties; the website marks 5 to 14 as approximate |
 
 ## Open questions
 

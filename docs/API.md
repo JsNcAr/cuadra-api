@@ -94,7 +94,7 @@ The example is shortened; `openapi.json` lists every field. Notes:
 }
 ```
 
-`sample_size` counts homes, not adverts. Under 10 homes, `status` is
+`sample_size` counts homes, not adverts. Under 5 homes, `status` is
 `small_sample` and the figures are null. Rent figures do not include the admin
 fee.
 

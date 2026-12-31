@@ -20,8 +20,8 @@ Bogotá, keeps their price history, places each one in its barrio and publishes
 everything: as files, as an API and as a
 [map](https://github.com/JsNcAr/cuadra-web).
 
-**Status:** feature complete for the first version; not yet deployed, and
-crawls are still started by hand. See the [roadmap](docs/ROADMAP.md).
+**Status:** deployed for the first version; crawls are still started by hand.
+See the [roadmap](docs/ROADMAP.md).
 
 ## What is in the data
 
